@@ -25,7 +25,7 @@ const S = {
   tab: 'wall', whoQ: '', whoFilter: 'all', spot: 0, guest: null, matchWith: null, chatWith: null, chatDraft: '',
   composer: false, draft: '', draftPhoto: null, draftAudio: null, draftPriv: false, recording: false,
   sending: false, busy: false, joined: false, loginPhone: '', loginErr: '', regErr: '',
-  offsets: {}, toast: '', lightbox: null, playing: null, selfieBusy: false
+  offsets: {}, toast: '', lightbox: null, playing: null, selfieBusy: false, selfieRef: null, selfieUrl: null, a2hs: false, panel: null
 };
 const D = { uid: null, meId: null, guests: [], posts: [], reactions: [], nudges: [], messages: [], admin: false };
 
@@ -69,6 +69,9 @@ const ICON = {
   wall: svg(26, '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>'),
   who: svg(26, '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5a5 5 0 0 1 4.5 5"/>'),
   album: svg(26, '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/>'),
+  bell: svg(22, '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  share: svg(18, '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>'),
+  dots: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>',
   me: svg(26, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')
 };
 
@@ -76,7 +79,7 @@ const ICON = {
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const digits = (v) => String(v || '').replace(/\D/g, '');
 const sel = (on) => on ? 'sel-on' : 'sel-base';
-const GW = { 'את/ה': ['אתה', 'את'], 'שאת/ה': ['שאתה', 'שאת'], 'רווק/ה': ['רווק', 'רווקה'], 'אורח/ת': ['אורח', 'אורחת'], 'מסתורי/ת': ['מסתורי', 'מסתורית'], 'ופתוח/ה': ['ופתוח', 'ופתוחה'], 'תפוס/ה': ['תפוס', 'תפוסה'], 'מאחל/ת': ['מאחל', 'מאחלת'], 'זה/זו': ['זה', 'זו'], 'סיפר/ה': ['סיפר', 'סיפרה'], 'תן/י': ['תן', 'תני'], 'כשתחזור/י': ['כשתחזור', 'כשתחזרי'], 'דלג/י': ['דלג', 'דלגי'], 'ביישן/ית': ['ביישן', 'ביישנית'], 'שכותב/ת': ['שכותב', 'שכותבת'], 'ראשון/ה': ['ראשון', 'ראשונה'], 'הראשון/ה': ['הראשון', 'הראשונה'], 'מקבל/ת': ['מקבל', 'מקבלת'], 'יודע/ת': ['יודע', 'יודעת'], 'תבחר/י': ['תבחר', 'תבחרי'], 'שנתקע/ה': ['שנתקע', 'שנתקעה'], 'מישהו/י': ['מישהו', 'מישהי'], 'בוא/י': ['בוא', 'בואי'], 'תגריל/י': ['תגריל', 'תגרילי'], 'קיבל/ה': ['קיבל', 'קיבלה'], 'נדנד/ה': ['נדנד', 'נדנדה'], 'שלו/שלה': ['שלו', 'שלה'], 'אצלו/אצלה': ['אצלו', 'אצלה'], 'ירצה/תרצה': ['ירצה', 'תרצה'], 'יפתח/תפתח': ['יפתח', 'תפתח'], 'תראה/י': ['תראה', 'תראי'], 'תקליט/י': ['תקליט', 'תקליטי'], 'תכתוב/י': ['תכתוב', 'תכתבי'], 'יושב/ת': ['יושב', 'יושבת'], 'מכיר/ה': ['מכיר', 'מכירה'] };
+const GW = { 'את/ה': ['אתה', 'את'], 'שאת/ה': ['שאתה', 'שאת'], 'רווק/ה': ['רווק', 'רווקה'], 'אורח/ת': ['אורח', 'אורחת'], 'מסתורי/ת': ['מסתורי', 'מסתורית'], 'ופתוח/ה': ['ופתוח', 'ופתוחה'], 'תפוס/ה': ['תפוס', 'תפוסה'], 'מאחל/ת': ['מאחל', 'מאחלת'], 'זה/זו': ['זה', 'זו'], 'סיפר/ה': ['סיפר', 'סיפרה'], 'תן/י': ['תן', 'תני'], 'כשתחזור/י': ['כשתחזור', 'כשתחזרי'], 'דלג/י': ['דלג', 'דלגי'], 'ביישן/ית': ['ביישן', 'ביישנית'], 'שכותב/ת': ['שכותב', 'שכותבת'], 'ראשון/ה': ['ראשון', 'ראשונה'], 'הראשון/ה': ['הראשון', 'הראשונה'], 'מקבל/ת': ['מקבל', 'מקבלת'], 'יודע/ת': ['יודע', 'יודעת'], 'תבחר/י': ['תבחר', 'תבחרי'], 'שנתקע/ה': ['שנתקע', 'שנתקעה'], 'מישהו/י': ['מישהו', 'מישהי'], 'בוא/י': ['בוא', 'בואי'], 'תגריל/י': ['תגריל', 'תגרילי'], 'קיבל/ה': ['קיבל', 'קיבלה'], 'נדנד/ה': ['נדנד', 'נדנדה'], 'שלו/שלה': ['שלו', 'שלה'], 'אצלו/אצלה': ['אצלו', 'אצלה'], 'ירצה/תרצה': ['ירצה', 'תרצה'], 'יפתח/תפתח': ['יפתח', 'תפתח'], 'תראה/י': ['תראה', 'תראי'], 'תקליט/י': ['תקליט', 'תקליטי'], 'תכתוב/י': ['תכתוב', 'תכתבי'], 'יושב/ת': ['יושב', 'יושבת'], 'מכיר/ה': ['מכיר', 'מכירה'], 'הגיב/ה': ['הגיב', 'הגיבה'], 'שלח/ה': ['שלח', 'שלחה'], 'תוסיף/י': ['תוסיף', 'תוסיפי'] };
 const GRE = new RegExp('(^|[^\\u0590-\\u05FF])(' + Object.keys(GW).sort((a, b) => b.length - a.length).map((k) => k.replace('/', '\\/')).join('|') + ')(?![\\u0590-\\u05FF])', 'g');
 const gx = (str, g) => (g === 'm' || g === 'f') ? String(str).replace(GRE, (m, pre, w) => pre + GW[w][g === 'm' ? 0 : 1]) : String(str);
 const gOther = (str, g) => gx(str, g).replace(/\//g, '\u2060/');
@@ -121,15 +124,19 @@ async function signPrivate() {
   (data || []).forEach((d) => { if (d.signedUrl) SIGNED['private/' + d.path] = d.signedUrl; });
 }
 
+const RING = { taken: '#D9363E', looking: '#2E9E5B', dance: '#2E9E5B' };
+const ring = (status) => RING[status] ? 'box-shadow:0 0 0 3px ' + RING[status] + ';' : '';
 function av(g, size, font, extra) {
   const u = g && mediaUrl(g.photo_url);
-  return '<div class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + font + 'px;background:' + (u ? '#EDE4DA' : colorOf(g && g.id)) + ';' + (extra || '') + '">' +
+  return '<div class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + font + 'px;background:' + (u ? '#EDE4DA' : colorOf(g && g.id)) + ';' + ring(g && g.status) + (extra || '') + '">' +
     (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : esc(ini(g))) + '</div>';
 }
 function myAvatar(size, font) {
-  const g = me(), u = g && mediaUrl(g.photo_url);
-  if (u) return '<div class="avatar on" style="width:' + size + 'px;height:' + size + 'px"><img src="' + esc(u) + '" alt="הסלפי שלך"></div>';
-  return '<div class="avatar off" style="width:' + size + 'px;height:' + size + 'px;font-size:' + font + 'px">' + esc(nm() ? nm().charAt(0) : '?') + '</div>';
+  const g = me(), u = S.selfieUrl || (g && mediaUrl(g.photo_url));
+  const st = S.screen === 'signup' ? S.status : (g && g.status);
+  const rc = RING[st] ? 'border-color:' + RING[st] : '';
+  if (u) return '<div class="avatar on" style="width:' + size + 'px;height:' + size + 'px;' + rc + '"><img src="' + esc(u) + '" alt="הסלפי שלך"></div>';
+  return '<div class="avatar off" style="width:' + size + 'px;height:' + size + 'px;font-size:' + font + 'px;' + (RING[st] ? 'box-shadow:0 0 0 4px ' + RING[st] : '') + '">' + esc(nm() ? nm().charAt(0) : '📷') + '</div>';
 }
 
 /* ---------- data rows ---------- */
@@ -235,11 +242,11 @@ const DB = {
     if (error) { if (p) upsertRow('posts', p); throw error; }
   },
   async toggleReaction(post_id, kind) {
-    const row = { post_id, guest_id: D.meId, kind };
+    const row = { post_id, guest_id: D.meId, kind, created_at: new Date().toISOString() };
     const had = D.reactions.some((r) => KEY.reactions(r) === KEY.reactions(row));
     if (had) removeRow('reactions', row); else upsertRow('reactions', row);
     if (!REMOTE) return;
-    const q = had ? sb.from('reactions').delete().match(row) : sb.from('reactions').insert(row);
+    const q = had ? sb.from('reactions').delete().match({ post_id, guest_id: D.meId, kind }) : sb.from('reactions').insert({ post_id, guest_id: D.meId, kind });
     const { error } = await q;
     if (error) { if (had) upsertRow('reactions', row); else removeRow('reactions', row); throw error; }
   },
@@ -269,7 +276,7 @@ const DB = {
     const [g, p, r, n, m, a] = await Promise.all([
       sb.from('guests').select(GCOLS).order('created_at'),
       sb.from('posts').select('*').order('created_at', { ascending: false }).limit(800),
-      sb.from('reactions').select('post_id,guest_id,kind'),
+      sb.from('reactions').select('post_id,guest_id,kind,created_at'),
       sb.from('nudges').select('*'),
       sb.from('messages').select('*').order('created_at').limit(2000),
       sb.rpc('is_admin')
@@ -367,39 +374,73 @@ function vLogin() {
   '</section>';
 }
 
-const FLOW = ['name', 'fun', 'photo'];
 function canNext() {
   if (S.busy || S.selfieBusy) return false;
-  if (S.screen === 'name') return nm().length > 0 && (S.editing || digits(S.phone).length >= 9);
-  return true;
+  return nm().length > 0 && (S.editing || !!D.meId || digits(S.phone).length >= 9);
 }
-function vFlow() {
-  const idx = FLOW.indexOf(S.screen), pct = Math.round((idx + 1) / FLOW.length * 100);
-  let body = '';
-  if (S.screen === 'name') {
-    body = '<h2 class="h2">רגע, מי את/ה? 🙋</h2>' +
-      '<div class="field"><label for="nm">שם מלא</label><input id="nm" class="input" type="text" autocomplete="name" maxlength="60" placeholder="לא הכינוי מהצבא, בבקשה" data-field="name" value="' + esc(S.name) + '"></div>' +
-      (S.editing ? '' : '<div class="field"><label for="ph">טלפון</label><input id="ph" class="input ltr' + (S.regErr ? ' err' : '') + '" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" data-field="phone" value="' + esc(S.phone) + '"><div class="hint">ככה נזהה אותך אם תחליפו טלפון. בלי ספאם, מבטיחים.</div></div>') +
-      (S.regErr ? '<div class="alert" role="alert"><b>המספר הזה כבר רשום</b><div class="sub sm">זה/זו את/ה? אפשר פשוט להיכנס איתו.</div><button class="outline" style="align-self:flex-start;height:44px;font-size:15px;padding:0 16px" data-act="loginWithPhone">להיכנס עם המספר הזה</button></div>' : '') +
-      '<div class="field"><div class="lbl">איך לפנות אליך?</div><div class="chips">' + [['f', 'בת'], ['m', 'בן'], ['x', 'לא רוצה להגדיר']].map((o) => '<button class="chip ' + sel(S.gender === o[0]) + '" data-act="gender" data-arg="' + o[0] + '" aria-pressed="' + (S.gender === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>';
-  } else if (S.screen === 'fun') {
-    body = '<h2 class="h2 nowrap">החלק הכיפי (והחשוב באמת)</h2><p class="sub sm nowrap">הכל אופציונלי, ויופיע בפרופיל שלך ב"מי פה?"</p>' +
-      '<div class="field"><label for="ig">אינסטגרם (שיהיה לאן לעשות פולואו)</label><input id="ig" class="input ltr" type="text" autocapitalize="off" autocorrect="off" placeholder="@username" data-field="insta" value="' + esc(S.insta) + '"></div>' +
-      '<div class="field"><div class="lbl">הסטטוס שלך לערב</div><div class="chips">' + ['hidden', 'looking', 'dance', 'taken', 'complicated'].map((id) => '<button class="chip ' + sel(S.status === id) + '" data-act="status" data-arg="' + id + '" aria-pressed="' + (S.status === id) + '">' + STATUS[id] + '</button>').join('') + '</div><div class="hint">ברירת המחדל: סודי. אף דודה לא תדע.</div></div>' +
-      '<div class="field"><label for="ff">עובדה מוזרה עליך</label><input id="ff" class="input" type="text" maxlength="140" placeholder="ניצחתי את סבא בשש-בש. פעם אחת." data-field="fact" value="' + esc(S.fact) + '"></div>';
-  } else {
-    body = '<h2 class="h2">ועכשיו, סלפי 📸</h2><p class="sub nowrap">שיזהו אותך ליד הבר. לא נשתמש בזה נגדך.</p>' +
-      '<div class="photostep">' + myAvatar(168, 64) + '<button class="outline" data-act="pickSelfie"' + (S.selfieBusy ? ' aria-disabled="true"' : '') + '>' + ICON.cam + (S.selfieBusy ? 'מעלים...' : (me() && me().photo_url ? 'יצא מושלם. עוד אחת?' : 'צילום / העלאה')) + '</button></div>';
-  }
-  let nextLabel = S.busy ? 'רגע...' : 'הבא';
-  if (S.screen === 'photo' && !S.busy) nextLabel = S.editing ? 'שמירה' : 'סיימתי, תכניסו אותי!';
-  const skips = S.editing ? {} : { fun: 'דלג/י, אני מסתורי/ת', photo: 'בלי תמונה, אני ביישן/ית' };
+function vSignup() {
+  const ed = S.editing || !!D.meId;
+  const body =
+    '<div class="selfiewrap"><button class="selfie" data-act="pickSelfie" aria-label="צילום או העלאה של סלפי">' + myAvatar(116, 44) + '<span class="selfiecam" aria-hidden="true">' + ICON.cam + '</span></button>' +
+      '<div class="hint">' + (S.selfieBusy ? 'מעלים את הסלפי...' : 'סלפי, שיזהו אותך ליד הבר (לא חובה)') + '</div></div>' +
+    '<div class="field"><label for="nm">שם מלא</label><input id="nm" class="input" type="text" autocomplete="name" maxlength="60" placeholder="לא הכינוי מהצבא, בבקשה" data-field="name" value="' + esc(S.name) + '"></div>' +
+    (ed ? '' : '<div class="field"><label for="ph">טלפון</label><input id="ph" class="input ltr' + (S.regErr ? ' err' : '') + '" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" data-field="phone" value="' + esc(S.phone) + '"><div class="hint">ככה נזהה אותך אם תחליפו טלפון. בלי ספאם, מבטיחים.</div></div>') +
+    (S.regErr ? '<div class="alert" role="alert"><b>המספר הזה כבר רשום</b><div class="sub sm">זה/זו את/ה? אפשר פשוט להיכנס איתו.</div><button class="outline" style="align-self:flex-start;height:44px;font-size:15px;padding:0 16px" data-act="loginWithPhone">להיכנס עם המספר הזה</button></div>' : '') +
+    '<div class="field"><div class="lbl">איך לפנות אליך?</div><div class="chips">' + [['f', 'בת'], ['m', 'בן'], ['x', 'לא רוצה להגדיר']].map((o) => '<button class="chip ' + sel(S.gender === o[0]) + '" data-act="gender" data-arg="' + o[0] + '" aria-pressed="' + (S.gender === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
+    '<div class="field"><div class="lbl">הסטטוס שלך לערב</div><div class="chips">' + ['hidden', 'looking', 'dance', 'taken', 'complicated'].map((id) => '<button class="chip ' + sel(S.status === id) + '" data-act="status" data-arg="' + id + '" aria-pressed="' + (S.status === id) + '">' + (RING[id] ? '<i class="sdot" style="background:' + RING[id] + '"></i>' : '') + STATUS[id] + '</button>').join('') + '</div><div class="hint">רווקים מקבלים מסגרת ירוקה, תפוסים אדומה. ברירת המחדל: סודי, אף דודה לא תדע.</div></div>' +
+    '<div class="field"><label for="ig">אינסטגרם (לא חובה)</label><input id="ig" class="input ltr" type="text" autocapitalize="off" autocorrect="off" placeholder="@username" data-field="insta" value="' + esc(S.insta) + '"></div>' +
+    '<div class="field"><label for="ff">עובדה מוזרה עליך (לא חובה)</label><input id="ff" class="input" type="text" maxlength="140" placeholder="ניצחתי את סבא בשש-בש. פעם אחת." data-field="fact" value="' + esc(S.fact) + '"></div>';
   return '<section class="screen">' +
-    '<div class="topbar"><button class="iconbtn" data-act="back" aria-label="חזרה">' + ICON.back + '</button><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div><div class="steplbl">' + (idx + 1) + '/' + FLOW.length + '</div></div>' +
-    '<div class="body" data-keep="flow">' + body + '</div>' +
-    '<div class="foot"><button class="btn" data-act="next" aria-disabled="' + (!canNext()) + '">' + nextLabel + '</button>' +
-      (skips[S.screen] ? '<button class="textbtn" data-act="skip">' + skips[S.screen] + '</button>' : '') + '</div>' +
+    '<div class="topbar"><button class="iconbtn" data-act="back" aria-label="חזרה">' + ICON.back + '</button><h2 class="h2" style="font-size:26px">' + (S.editing ? 'עריכת פרופיל' : 'דקה ואת/ה בפנים 🙋') + '</h2></div>' +
+    '<div class="body" data-keep="signup">' + body + '</div>' +
+    '<div class="foot"><button class="btn" data-act="next" aria-disabled="' + (!canNext()) + '">' + (S.busy ? 'רגע...' : S.editing ? 'שמירה' : 'סיימתי, תכניסו אותי!') + '</button></div>' +
   '</section>';
+}
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+function vA2hs() {
+  if (!S.a2hs) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const steps = ios
+    ? ['לוחצים על כפתור השיתוף ' + ICON.share + ' בסרגל של ספארי', 'גוללים ובוחרים <b>הוספה למסך הבית</b>', 'לוחצים <b>הוספה</b>, וזהו']
+    : ['לוחצים על ' + ICON.dots + ' למעלה בכרום', 'בוחרים <b>הוספה למסך הבית</b> או <b>התקנת אפליקציה</b>', 'מאשרים, וזהו'];
+  return '<div class="scrim" data-close="a2hs"><div class="sheet" role="dialog" aria-label="הוספה למסך הבית"><div class="hd"><b>📲 שימו אותנו במסך הבית</b><button class="iconbtn" data-act="closeA2hs" aria-label="סגירה">' + ICON.close + '</button></div>' +
+    '<p class="sub" style="margin:0">ככה חוזרים לקיר בלחיצה אחת כל הערב, בלי לחפש שוב את הברקוד.</p>' +
+    '<ol class="steps">' + steps.map((s) => '<li>' + s + '</li>').join('') + '</ol>' +
+    (installEvt ? '<button class="btn" data-act="install">להוסיף עכשיו</button><button class="textbtn" data-act="closeA2hs">אחר כך</button>' : '<button class="btn" data-act="closeA2hs">הבנתי, יאללה לקיר</button>') +
+  '</div></div>';
+}
+
+/* notifications and chats */
+function notifs() {
+  const out = [];
+  D.nudges.forEach((n) => { if (n.to_id === D.meId) out.push({ t: n.created_at, g: n.from_id, kind: 'nudge' }); });
+  const mine = new Set(D.posts.filter((p) => p.guest_id === D.meId).map((p) => p.id));
+  D.reactions.forEach((r) => { if (mine.has(r.post_id) && r.guest_id !== D.meId) out.push({ t: r.created_at, g: r.guest_id, kind: 'react', k: r.kind }); });
+  return out.filter((n) => guest(n.g)).sort((a, b) => String(b.t || '').localeCompare(String(a.t || '')));
+}
+const newNotifs = () => { const seen = store.get('notifSeen', ''); return notifs().filter((n) => String(n.t || '') > seen).length; };
+const unreadChats = () => chatPeople().filter((g) => unread(g.id)).length;
+function vPanel() {
+  if (!S.panel) return '';
+  let body;
+  if (S.panel === 'chats') {
+    const people = chatPeople().map((g) => {
+      const msgs = D.messages.filter((m) => (m.from_id === g.id && m.to_id === D.meId) || (m.from_id === D.meId && m.to_id === g.id)).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+      const last = msgs[msgs.length - 1];
+      return { g, last, t: last ? last.created_at : '' };
+    }).sort((a, b) => String(b.t).localeCompare(String(a.t)));
+    body = people.length ? people.map((x) => '<button class="li" data-act="startChat" data-arg="' + x.g.id + '">' + av(x.g, 52, 22) + '<span class="lt"><b>' + esc(x.g.name) + '</b><small>' + (x.last ? (x.last.from_id === D.meId ? 'את/ה: ' : '') + esc(x.last.body) : esc(first(x.g)) + ' ' + gOther('נדנד/ה', x.g.gender) + ' לך 👉 תגידו שלום') + '</small></span>' + (unread(x.g.id) ? '<span class="dotnew" aria-label="הודעה חדשה"></span>' : '<small class="note">' + (x.t ? ago(x.t) : '') + '</small>') + '</button>').join('')
+      : '<div class="empty"><div style="font-size:48px">💬</div><b>עוד אין צ\'אטים</b><span>מנדנדים למישהו ב"מי פה?", ואם יענה, הצ\'אט נפתח כאן.</span><button class="outline" data-act="goWho">למי פה?</button></div>';
+  } else {
+    const list = notifs();
+    const seen = S.panelSeen || '';
+    const txt = (n) => { const g = guest(n.g); return n.kind === 'nudge' ? '<b>' + esc(first(g)) + '</b> ' + gOther('נדנד/ה', g.gender) + ' לך 👉' : '<b>' + esc(first(g)) + '</b> ' + gOther('הגיב/ה', g.gender) + ' ' + (REACTS.find((r) => r.k === n.k) || {}).e + ' לברכה שלך'; };
+    body = list.length ? list.map((n) => '<button class="li' + (String(n.t || '') > seen ? ' fresh' : '') + '" data-act="openNotif" data-arg="' + n.kind + ':' + n.g + '">' + av(guest(n.g), 48, 20) + '<span class="lt"><span>' + txt(n) + '</span><small>' + ago(n.t) + '</small></span></button>').join('')
+      : '<div class="empty"><div style="font-size:48px">🔔</div><b>שקט כאן בינתיים</b><span>נדנודים ותגובות לברכות שלך יופיעו כאן.</span></div>';
+  }
+  return '<div class="chat" role="dialog" aria-label="' + (S.panel === 'chats' ? 'צ\'אטים' : 'התראות') + '"><div class="chathd"><button class="iconbtn" data-act="closePanel" aria-label="חזרה">' + ICON.back + '</button><b style="font-family:var(--display);font-weight:400;font-size:24px">' + (S.panel === 'chats' ? 'הצ\'אטים שלך' : 'התראות') + '</b></div><div class="msgs list" data-keep="panel">' + body + '</div></div>';
 }
 
 /* wall */
@@ -458,20 +499,17 @@ function vWho() {
   const others = D.guests.filter((g) => g.id !== D.meId);
   const m = me(), myTable = m && m.table_no;
   if (!others.length) return '<div class="stack" style="align-items:center;text-align:center;padding:40px 12px;gap:10px"><div style="font-size:56px">👀</div><h3 class="h2" style="font-size:28px">עוד אין פה אף אחד</h3><p class="sub">את/ה הראשון/ה. תגיד/י לשולחן לסרוק את הברקוד.</p></div>';
-  const chats = chatPeople();
-  const pool = others.filter((g) => g.status === 'looking' || g.status === 'dance');
-  const list = pool.length ? pool : others;
-  const spot = list[S.spot % list.length];
+  const singles = others.filter((g) => g.status === 'looking' || g.status === 'dance');
+  const spot = singles.length ? singles[S.spot % singles.length] : null;
   const q = (S.whoQ || '').trim();
   let shown = others;
   if (S.whoFilter === 'single') shown = shown.filter((g) => g.status === 'looking' || g.status === 'dance');
   if (S.whoFilter === 'table') shown = shown.filter((g) => myTable && g.table_no === myTable);
   if (q) shown = shown.filter((g) => String(g.name).indexOf(q) !== -1);
   const filters = [['all', 'כולם'], ['single', 'רווקים']].concat(myTable ? [['table', 'השולחן שלי']] : []);
-  return '<div class="sub sm" style="margin-bottom:12px">' + others.length + ' אורחים כבר פה. בוא/י להכיר.</div>' +
-    (chats.length ? '<div class="lbl" style="margin-bottom:8px">הצ\'אטים שלך</div><div class="chatsrow">' + chats.map((g) => '<button data-act="startChat" data-arg="' + g.id + '">' + av(g, 56, 22) + (unread(g.id) ? '<span class="badge" aria-label="הודעה חדשה"></span>' : '') + '<span class="nm">' + esc(first(g)) + '</span></button>').join('') + '</div>' : '') +
-    '<div class="spot"><div class="k">' + gOther('מישהו/י', spot.gender) + ' שכדאי להכיר הערב 💘</div><div class="row">' + av(spot, 72, 30, 'border:3px solid #fff') + '<div><div class="name">' + esc(spot.name) + '</div><div style="font-size:15px">' + (spot.fact ? '"' + esc(spot.fact) + '"' : (spot.table_no ? 'שולחן ' + spot.table_no : '')) + '</div></div></div>' +
-      '<div class="grid2" style="gap:10px"><button class="spotbtn w" data-act="openGuest" data-arg="' + spot.id + '">בוא/י נראה</button><button class="spotbtn o" data-act="shuffle">תגריל/י עוד</button></div></div>' +
+  return '<div class="sub sm" style="margin-bottom:12px">' + others.length + ' אורחים כבר פה. בוא/י להכיר.<span class="legend"><i class="sdot" style="background:' + RING.looking + '"></i>רווקים <i class="sdot" style="background:' + RING.taken + '"></i>תפוסים</span></div>' +
+    (spot ? '<div class="spot"><div class="k">' + gOther('מישהו/י', spot.gender) + ' שכדאי להכיר הערב 💘</div><div class="row">' + av(spot, 72, 30, 'border:3px solid #fff') + '<div><div class="name">' + esc(spot.name) + '</div><div style="font-size:15px">' + (spot.fact ? '"' + esc(spot.fact) + '"' : (spot.table_no ? 'שולחן ' + spot.table_no : '')) + '</div></div></div>' +
+      '<div class="grid2" style="gap:10px"><button class="spotbtn w" data-act="openGuest" data-arg="' + spot.id + '">בוא/י נראה</button><button class="spotbtn o" data-act="shuffle">תגריל/י עוד</button></div></div>' : '') +
     '<div class="filters">' + filters.map((f) => '<button class="chip ' + sel(S.whoFilter === f[0]) + '" data-act="whoFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.whoFilter === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
     '<div class="searchbox" style="margin-top:0"><input id="whoq" class="input" type="search" placeholder="חיפוש לפי שם" data-field="whoQ" value="' + esc(S.whoQ || '') + '" aria-label="חיפוש אורח לפי שם"></div>' +
     (shown.length ? '<div class="grid2">' + shown.map((g) => '<button class="guest" data-act="openGuest" data-arg="' + g.id + '"><div style="position:relative">' + av(g, 68, 28) + (D.nudges.some((n) => n.from_id === D.meId && n.to_id === g.id) ? '<span class="wave" aria-hidden="true">👉</span>' : '') + '</div><span class="nm">' + esc(g.name) + '</span>' + (g.status !== 'hidden' ? '<span class="tag">' + gOther(STATUS[g.status], g.gender) + '</span>' : '') + '<span class="fact">' + esc(g.fact || (g.table_no ? 'שולחן ' + g.table_no : '')) + '</span></button>').join('') + '</div>'
@@ -553,12 +591,14 @@ function vLightbox() {
 function vApp() {
   const titles = { wall: 'הקיר של סתיו ועדן 💌', album: 'האלבום של כולם 📷', who: 'מי פה? 👀', me: 'הפרופיל שלי ✨' };
   const inner = S.tab === 'wall' ? vWall() : S.tab === 'album' ? vAlbum() : S.tab === 'who' ? vWho() : vMe();
-  const anyUnread = chatPeople().some((g) => unread(g.id));
-  let h = '<section class="screen"><h2 class="apphead" style="margin:0;font-weight:400">' + titles[S.tab] + '</h2><div class="appbody" data-keep="tab-' + S.tab + '">' + inner + '</div>';
+  const nc = unreadChats(), nn = newNotifs();
+  let h = '<section class="screen"><div class="apphead"><h2>' + titles[S.tab] + '</h2><div class="headbtns">' +
+    '<button class="iconbtn" data-act="openPanel" data-arg="chats" aria-label="צ\'אטים' + (nc ? ', ' + nc + ' חדשים' : '') + '">' + ICON.chat + (nc ? '<span class="count1">' + nc + '</span>' : '') + '</button>' +
+    '<button class="iconbtn" data-act="openPanel" data-arg="notifs" aria-label="התראות' + (nn ? ', ' + nn + ' חדשות' : '') + '">' + ICON.bell + (nn ? '<span class="count1">' + nn + '</span>' : '') + '</button></div></div><div class="appbody" data-keep="tab-' + S.tab + '">' + inner + '</div>';
   if (S.tab === 'wall' && visiblePosts().length && !S.composer) h += '<button class="fab" data-act="openComposer" aria-label="העלאת ברכה, תמונה או הקלטה">' + ICON.plus + 'ברכה / תמונה</button>';
-  h += '<nav class="tabs">' + [['wall', 'קיר'], ['album', 'אלבום'], ['who', 'מי פה?'], ['me', 'אני']].map((t) => '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-arg="' + t[0] + '" aria-current="' + (S.tab === t[0] ? 'page' : 'false') + '">' + ICON[t[0]] + (t[0] === 'who' && anyUnread ? '<span class="badge" aria-label="הודעה חדשה"></span>' : '') + '<span>' + t[1] + '</span></button>').join('') + '</nav>';
+  h += '<nav class="tabs">' + [['wall', 'קיר'], ['album', 'אלבום'], ['who', 'מי פה?'], ['me', 'אני']].map((t) => '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-arg="' + t[0] + '" aria-current="' + (S.tab === t[0] ? 'page' : 'false') + '">' + ICON[t[0]] + '<span>' + t[1] + '</span></button>').join('') + '</nav>';
   if (S.composer) h += vComposer();
-  h += vGuestSheet() + vMatch() + vChat() + vLightbox();
+  h += vGuestSheet() + vPanel() + vMatch() + vChat() + vLightbox();
   return h + '</section>';
 }
 
@@ -576,7 +616,8 @@ function render() {
   else if (S.screen === 'welcome') html = vWelcome();
   else if (S.screen === 'login') html = vLogin();
   else if (S.screen === 'app') html = vApp();
-  else html = vFlow();
+  else html = vSignup();
+  if (S.screen === 'app') html += vA2hs();
   app.innerHTML = gx(html, S.gender) + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
   app.querySelectorAll('[data-keep]').forEach((el) => {
     const k = keep[el.dataset.keep];
@@ -640,8 +681,14 @@ pickSelfie.addEventListener('change', async () => {
   const f = pickSelfie.files && pickSelfie.files[0]; pickSelfie.value = '';
   if (!f) return;
   set({ selfieBusy: true });
-  try { const b = await resizeImage(f, 700); const ref = await DB.upload(b, 'media', 'jpg'); await DB.updateMe({ photo_url: ref }); set({ selfieBusy: false }); }
-  catch (e) { S.selfieBusy = false; toast('הסלפי לא עלה. נסו שוב.'); }
+  try {
+    const b = await resizeImage(f, 700);
+    await DB.ensureSession();
+    const ref = await DB.upload(b, 'media', 'jpg');
+    if (S.selfieUrl && S.selfieUrl.indexOf('blob:') === 0 && S.selfieUrl !== ref) URL.revokeObjectURL(S.selfieUrl);
+    if (D.meId && S.screen === 'app') { await DB.updateMe({ photo_url: ref }); set({ selfieBusy: false }); }
+    else set({ selfieBusy: false, selfieRef: ref, selfieUrl: URL.createObjectURL(b) });
+  } catch (e) { S.selfieBusy = false; toast('הסלפי לא עלה. ' + errText(e)); }
 });
 
 /* ---------- voice ---------- */
@@ -699,18 +746,14 @@ async function submitStep() {
   if (!canNext()) return;
   S.busy = true; S.regErr = ''; render();
   try {
-    if (S.screen === 'name') {
-      if (S.editing) await DB.updateMe({ name: nm(), gender: S.gender || null });
-      else if (!D.meId) await DB.register();
-      else await DB.updateMe({ name: nm(), gender: S.gender || null });
-      return set({ busy: false, screen: 'fun' });
-    }
-    if (S.screen === 'fun') {
-      await DB.updateMe({ insta: igHandle(S.insta) || null, status: S.status, fact: S.fact.trim() || null });
-      return set({ busy: false, screen: 'photo' });
-    }
-    if (S.editing) { S.busy = false; return set({ screen: 'app', tab: 'me', editing: false }); }
+    const fields = { name: nm(), gender: S.gender || null, insta: igHandle(S.insta) || null, status: S.status, fact: S.fact.trim() || null };
+    if (S.selfieRef) fields.photo_url = S.selfieRef;
+    if (!D.meId) await DB.register();
+    await DB.updateMe(fields);
+    S.selfieRef = null; S.selfieUrl = null; S.busy = false;
+    if (S.editing) return set({ screen: 'app', tab: 'me', editing: false });
     enterApp();
+    if (!isStandalone()) set({ a2hs: true });
   } catch (e) {
     S.busy = false;
     if (/phone_taken/.test((e && e.message) || '')) return set({ regErr: 'taken' });
@@ -725,15 +768,14 @@ async function doLogin(phone) {
 
 const ACT = {
   reload() { location.reload(); },
-  start(el) { if (S.busy) return; S.busy = true; el.classList.add('popping'); confetti(); setTimeout(() => { S.busy = false; set({ screen: D.meId ? 'app' : 'name' }); }, 1300); },
+  start(el) { if (S.busy) return; S.busy = true; el.classList.add('popping'); confetti(); setTimeout(() => { S.busy = false; set({ screen: D.meId ? 'app' : 'signup' }); }, 1300); },
   toLogin() { set({ screen: 'login', loginErr: '' }); },
   go(_, arg) { set({ screen: arg, loginErr: '' }); },
   login() { const d = digits(S.loginPhone); if (d.length >= 9 && !S.busy) doLogin(d); },
   loginWithPhone() { doLogin(digits(S.phone)); },
-  registerFromLogin() { set({ screen: 'name', phone: S.loginPhone, loginErr: '' }); },
-  back() { const i = FLOW.indexOf(S.screen); if (S.editing && i <= 0) return set({ screen: 'app', tab: 'me', editing: false }); set({ screen: i <= 0 ? 'welcome' : FLOW[i - 1] }); },
+  registerFromLogin() { set({ screen: 'signup', phone: S.loginPhone, loginErr: '' }); },
+  back() { if (S.editing) return set({ screen: 'app', tab: 'me', editing: false, selfieRef: null, selfieUrl: null }); set({ screen: 'welcome' }); },
   next() { submitStep(); },
-  skip() { if (S.screen === 'photo') return enterApp(); set({ screen: FLOW[FLOW.indexOf(S.screen) + 1] }); },
   gender(_, a) { set({ gender: a }); },
   status(_, a) { set({ status: a }); },
   pickSelfie() { if (!S.selfieBusy) pickSelfie.click(); },
@@ -774,21 +816,27 @@ const ACT = {
   closeGuest() { set({ guest: null }); },
   async nudge(_, a) { const p = DB.nudge(a); render(); try { await p; } catch (e) { render(); toast(ERR); } },
   closeMatch() { set({ matchWith: null, guest: null }); },
-  startChat(_, a) { markRead(a); set({ chatWith: a, matchWith: null, guest: null }); },
+  startChat(_, a) { markRead(a); set({ chatWith: a, matchWith: null, guest: null, panel: null }); },
   closeChat() { set({ chatWith: null }); },
   async sendChat() {
     const t = S.chatDraft.trim(); if (!t) return;
     S.chatDraft = ''; render();
     try { await DB.send(S.chatWith, t); render(); } catch (e) { S.chatDraft = t; toast('ההודעה לא נשלחה.'); }
   },
-  edit() { fillFromMe(); set({ screen: 'name', editing: true }); }
+  edit() { fillFromMe(); set({ screen: 'signup', editing: true }); },
+  closeA2hs() { set({ a2hs: false }); },
+  async install() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; set({ a2hs: false }); },
+  openPanel(_, a) { if (a === 'notifs') { S.panelSeen = store.get('notifSeen', ''); const l = notifs(); if (l.length) store.set('notifSeen', String(l[0].t || '')); } set({ panel: a }); },
+  closePanel() { set({ panel: null }); },
+  goWho() { set({ panel: null, tab: 'who' }); },
+  openNotif(_, a) { const [k, id] = a.split(':'); if (k === 'nudge') { markRead(id); set({ panel: null, chatWith: id }); } else set({ panel: null, tab: 'wall' }); }
 };
 
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || !app.contains(el)) {
     const sc = e.target.classList && e.target.classList.contains('scrim') ? e.target.dataset.close : null;
-    if (sc === 'composer' && !S.sending) ACT.closeComposer(); else if (sc === 'guest') ACT.closeGuest();
+    if (sc === 'composer' && !S.sending) ACT.closeComposer(); else if (sc === 'guest') ACT.closeGuest(); else if (sc === 'a2hs') ACT.closeA2hs();
     return;
   }
   if (el.getAttribute('aria-disabled') === 'true') return;
