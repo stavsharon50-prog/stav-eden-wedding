@@ -49,7 +49,7 @@ a{color:var(--accent)}
 </head>
 <body>
 <main id="app"><p class="note">טוען...</p></main>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
 (function () {
@@ -59,7 +59,7 @@ a{color:var(--accent)}
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, storageKey: 'se-wedding-auth' } });
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const STATUS = { hidden: 'סודי', looking: 'רווק/ה ופתוח/ה', dance: 'רווק/ה, לרקוד', taken: 'תפוס/ה', complicated: 'מסובך' };
-  const S = { tab: 'posts', posts: [], guests: [], names: {}, urls: {}, err: '' };
+  const S = { tab: 'posts', posts: [], guests: [], names: {}, urls: {}, err: '', ann: [], sched: [] };
 
   function url(ref) {
     if (!ref) return '';
@@ -72,8 +72,8 @@ a{color:var(--accent)}
     const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error;
   }
   async function load() {
-    const [p, g] = await Promise.all([sb.from('posts').select('*').order('created_at', { ascending: false }), sb.rpc('admin_guests')]);
-    S.posts = p.data || []; S.guests = g.data || [];
+    const [p, g, a, s] = await Promise.all([sb.from('posts').select('*').order('created_at', { ascending: false }), sb.rpc('admin_guests'), sb.from('announcements').select('*').order('created_at', { ascending: false }), sb.from('schedule').select('*')]);
+    S.posts = p.data || []; S.guests = g.data || []; S.ann = a.data || []; S.sched = (s.data || []).sort((x, y) => x.at.localeCompare(y.at));
     S.names = {}; S.guests.forEach((x) => { S.names[x.id] = x; });
     const priv = []; S.posts.forEach((x) => [x.photo_path, x.audio_path].forEach((r) => { if (r && r.indexOf('private/') === 0 && !S.urls[r]) priv.push(r.slice(8)); }));
     if (priv.length) { const { data } = await sb.storage.from('private').createSignedUrls(priv, 86400); (data || []).forEach((d) => { if (d.signedUrl) S.urls['private/' + d.path] = d.signedUrl; }); }
@@ -101,16 +101,33 @@ a{color:var(--accent)}
     return '<div class="tablewrap"><table><thead><tr><th>שם</th><th>טלפון</th><th>שולחן</th><th>סטטוס</th><th>אינסטגרם</th></tr></thead><tbody>' +
       S.guests.map((g) => '<tr><td>' + esc(g.name) + '</td><td class="num" dir="ltr">' + esc(g.phone || '') + '</td><td class="num">' + (g.table_no || '') + '</td><td>' + esc(STATUS[g.status] || '') + '</td><td dir="ltr">' + (g.insta ? '@' + esc(g.insta) : '') + '</td></tr>').join('') + '</tbody></table></div>';
   }
+  function vAnn() {
+    return '<form id="annf" class="post"><h2>הודעה לכל האורחים</h2><p class="note" style="margin:0">מופיעה בראש הקיר ונשלחת כהתראה לכל מי שהפעיל התראות. למשל: "החופה מתחילה בעוד 10 דקות 💍".</p>' +
+      '<label for="annt" class="note">ההודעה (עד 300 תווים)</label><textarea id="annt" class="input" style="max-width:none;height:96px;padding:12px" maxlength="300" required></textarea><div><button class="btn">לשלוח לכולם</button></div></form>' +
+      (S.ann.length ? S.ann.map((a) => '<div class="post"><div class="hd"><small>' + new Date(a.created_at).toLocaleString('he-IL', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '</small></div><p>' + esc(a.body) + '</p><div class="acts"><button data-delann="' + a.id + '">למחוק מהקיר</button></div></div>').join('') : '<p class="note">עוד לא נשלחו הודעות.</p>');
+  }
+  function vSched() {
+    return '<div class="post"><h2>הלו״ז של היום</h2><p class="note" style="margin:0">השעות לפי 28.05.27. באפליקציה מסומן אוטומטית מה קורה עכשיו ומה הבא.</p>' +
+      S.sched.map((x) => '<div class="row" data-sid="' + x.id + '"><input class="input" style="width:90px" aria-label="שעה" value="' + esc(x.at) + '" data-f="at" dir="ltr" placeholder="13:00"><input class="input" style="flex:1;min-width:140px" aria-label="מה" value="' + esc(x.title) + '" data-f="title"><input class="input" style="flex:2;min-width:180px;max-width:none" aria-label="פירוט" value="' + esc(x.sub || '') + '" data-f="sub"><button class="btn ghost" data-savesched="' + x.id + '">שמירה</button><button class="btn ghost" data-delsched="' + x.id + '">מחיקה</button></div>').join('') +
+      '<div><button class="btn" id="addsched">להוסיף שורה</button></div></div>';
+  }
   function render() {
     if (S.tab === 'login') { app.innerHTML = vLogin(); return; }
     const photos = S.posts.filter((p) => p.photo_path).length, voice = S.posts.filter((p) => p.audio_path).length, priv = S.posts.filter((p) => p.priv).length;
     app.innerHTML = '<div class="row" style="justify-content:space-between"><h1>ניהול החתונה</h1><div class="row"><button class="btn ghost" id="refresh">רענון</button><a class="btn ghost" style="display:flex;align-items:center;text-decoration:none" href="qr.html">ברקודים לשולחנות</a></div></div>' +
       '<div class="stats"><div class="stat"><b>' + S.guests.length + '</b><span>אורחים נרשמו</span></div><div class="stat"><b>' + S.posts.length + '</b><span>ברכות</span></div><div class="stat"><b>' + photos + '</b><span>תמונות</span></div><div class="stat"><b>' + voice + '</b><span>הקלטות</span></div><div class="stat"><b>' + priv + '</b><span>רק לכם</span></div></div>' +
-      '<div class="tabs"><button data-tab="posts" class="' + (S.tab === 'posts' ? 'on' : '') + '">ברכות</button><button data-tab="guests" class="' + (S.tab === 'guests' ? 'on' : '') + '">אורחים</button></div>' +
-      (S.tab === 'posts' ? vPosts() : vGuests());
+      '<div class="tabs">' + [['posts', 'ברכות'], ['guests', 'אורחים'], ['ann', 'הודעה לכולם'], ['sched', 'לו״ז']].map((x) => '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
+      (S.tab === 'posts' ? vPosts() : S.tab === 'guests' ? vGuests() : S.tab === 'ann' ? vAnn() : vSched());
   }
   app.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (e.target.id === 'annf') {
+      const body = document.getElementById('annt').value.trim(); if (!body) return;
+      if (!window.confirm('לשלוח לכל האורחים?\n\n' + body)) return;
+      const { data, error } = await sb.from('announcements').insert({ body }).select().single();
+      if (error) { window.alert('לא נשלח: ' + error.message); return; }
+      S.ann.unshift(data); return render();
+    }
     const code = document.getElementById('code').value;
     S.err = '';
     try { await session(); const { data, error } = await sb.rpc('become_admin', { p_code: code }); if (error) throw error; if (!data) { S.err = 'הקוד לא נכון.'; return render(); } S.tab = 'posts'; await load(); }
@@ -119,6 +136,19 @@ a{color:var(--accent)}
   app.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-tab]'); if (t) { S.tab = t.dataset.tab; return render(); }
     if (e.target.id === 'refresh') return load();
+    const da = e.target.closest('[data-delann]');
+    if (da) { await sb.from('announcements').delete().eq('id', da.dataset.delann); S.ann = S.ann.filter((x) => x.id !== da.dataset.delann); return render(); }
+    if (e.target.id === 'addsched') { const { data, error } = await sb.from('schedule').insert({ at: '20:00', title: 'שורה חדשה' }).select().single(); if (!error) S.sched.push(data); return render(); }
+    const ss = e.target.closest('[data-savesched]');
+    if (ss) {
+      const row = app.querySelector('[data-sid="' + ss.dataset.savesched + '"]'), v = {};
+      row.querySelectorAll('[data-f]').forEach((i) => { v[i.dataset.f] = i.value.trim() || null; });
+      const { error } = await sb.from('schedule').update(v).eq('id', ss.dataset.savesched);
+      if (error) { window.alert('לא נשמר. שעה צריכה להיות כמו 13:00, ושם עד 40 תווים.'); return; }
+      Object.assign(S.sched.find((x) => x.id === ss.dataset.savesched), v); S.sched.sort((x, y) => x.at.localeCompare(y.at)); ss.textContent = 'נשמר ✓'; return;
+    }
+    const ds = e.target.closest('[data-delsched]');
+    if (ds && window.confirm('למחוק את השורה מהלו״ז?')) { await sb.from('schedule').delete().eq('id', ds.dataset.delsched); S.sched = S.sched.filter((x) => x.id !== ds.dataset.delsched); return render(); }
     const h = e.target.closest('[data-hide]');
     if (h) { const p = S.posts.find((x) => x.id === h.dataset.hide); const { error } = await sb.from('posts').update({ hidden: !p.hidden }).eq('id', p.id); if (!error) p.hidden = !p.hidden; return render(); }
     const d = e.target.closest('[data-del]');

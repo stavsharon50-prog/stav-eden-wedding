@@ -25,9 +25,9 @@ const S = {
   tab: 'wall', whoQ: '', whoFilter: 'all', spot: 0, guest: null, matchWith: null, chatWith: null, chatDraft: '',
   composer: false, draft: '', draftPhoto: null, draftAudio: null, draftPriv: false, recording: false,
   sending: false, busy: false, joined: false, loginPhone: '', loginErr: '', regErr: '',
-  offsets: {}, toast: '', lightbox: null, playing: null, selfieBusy: false, selfieRef: null, selfieUrl: null, a2hs: false, panel: null
+  offsets: {}, toast: '', lightbox: null, playing: null, selfieBusy: false, selfieRef: null, selfieUrl: null, a2hs: false, panel: null, pushAsk: false, pushOn: false
 };
-const D = { uid: null, meId: null, guests: [], posts: [], reactions: [], nudges: [], messages: [], admin: false };
+const D = { uid: null, meId: null, guests: [], posts: [], reactions: [], nudges: [], messages: [], announcements: [], schedule: [], admin: false };
 
 /* ---------- content ---------- */
 const STATUS = { hidden: 'סודי ביותר', looking: 'רווק/ה ופתוח/ה להצעות', dance: 'רווק/ה, באתי לרקוד', taken: 'תפוס/ה', complicated: 'זה מסובך' };
@@ -69,6 +69,7 @@ const ICON = {
   wall: svg(26, '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>'),
   who: svg(26, '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5a5 5 0 0 1 4.5 5"/>'),
   album: svg(26, '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/>'),
+  clock: svg(22, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   bell: svg(22, '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
   share: svg(18, '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>'),
   dots: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>',
@@ -79,7 +80,7 @@ const ICON = {
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const digits = (v) => String(v || '').replace(/\D/g, '');
 const sel = (on) => on ? 'sel-on' : 'sel-base';
-const GW = { 'את/ה': ['אתה', 'את'], 'שאת/ה': ['שאתה', 'שאת'], 'רווק/ה': ['רווק', 'רווקה'], 'אורח/ת': ['אורח', 'אורחת'], 'מסתורי/ת': ['מסתורי', 'מסתורית'], 'ופתוח/ה': ['ופתוח', 'ופתוחה'], 'תפוס/ה': ['תפוס', 'תפוסה'], 'מאחל/ת': ['מאחל', 'מאחלת'], 'זה/זו': ['זה', 'זו'], 'סיפר/ה': ['סיפר', 'סיפרה'], 'תן/י': ['תן', 'תני'], 'כשתחזור/י': ['כשתחזור', 'כשתחזרי'], 'דלג/י': ['דלג', 'דלגי'], 'ביישן/ית': ['ביישן', 'ביישנית'], 'שכותב/ת': ['שכותב', 'שכותבת'], 'ראשון/ה': ['ראשון', 'ראשונה'], 'הראשון/ה': ['הראשון', 'הראשונה'], 'מקבל/ת': ['מקבל', 'מקבלת'], 'יודע/ת': ['יודע', 'יודעת'], 'תבחר/י': ['תבחר', 'תבחרי'], 'שנתקע/ה': ['שנתקע', 'שנתקעה'], 'מישהו/י': ['מישהו', 'מישהי'], 'בוא/י': ['בוא', 'בואי'], 'תגריל/י': ['תגריל', 'תגרילי'], 'קיבל/ה': ['קיבל', 'קיבלה'], 'נדנד/ה': ['נדנד', 'נדנדה'], 'שלו/שלה': ['שלו', 'שלה'], 'אצלו/אצלה': ['אצלו', 'אצלה'], 'ירצה/תרצה': ['ירצה', 'תרצה'], 'יפתח/תפתח': ['יפתח', 'תפתח'], 'תראה/י': ['תראה', 'תראי'], 'תקליט/י': ['תקליט', 'תקליטי'], 'תכתוב/י': ['תכתוב', 'תכתבי'], 'יושב/ת': ['יושב', 'יושבת'], 'מכיר/ה': ['מכיר', 'מכירה'], 'הגיב/ה': ['הגיב', 'הגיבה'], 'שלח/ה': ['שלח', 'שלחה'], 'תוסיף/י': ['תוסיף', 'תוסיפי'], 'תעזור/י': ['תעזור', 'תעזרי'], 'תזכה/י': ['תזכה', 'תזכי'], 'שדכן/ית': ['שדכן', 'שדכנית'] };
+const GW = { 'את/ה': ['אתה', 'את'], 'שאת/ה': ['שאתה', 'שאת'], 'רווק/ה': ['רווק', 'רווקה'], 'אורח/ת': ['אורח', 'אורחת'], 'מסתורי/ת': ['מסתורי', 'מסתורית'], 'ופתוח/ה': ['ופתוח', 'ופתוחה'], 'תפוס/ה': ['תפוס', 'תפוסה'], 'מאחל/ת': ['מאחל', 'מאחלת'], 'זה/זו': ['זה', 'זו'], 'סיפר/ה': ['סיפר', 'סיפרה'], 'תן/י': ['תן', 'תני'], 'כשתחזור/י': ['כשתחזור', 'כשתחזרי'], 'דלג/י': ['דלג', 'דלגי'], 'ביישן/ית': ['ביישן', 'ביישנית'], 'שכותב/ת': ['שכותב', 'שכותבת'], 'ראשון/ה': ['ראשון', 'ראשונה'], 'הראשון/ה': ['הראשון', 'הראשונה'], 'מקבל/ת': ['מקבל', 'מקבלת'], 'יודע/ת': ['יודע', 'יודעת'], 'תבחר/י': ['תבחר', 'תבחרי'], 'שנתקע/ה': ['שנתקע', 'שנתקעה'], 'מישהו/י': ['מישהו', 'מישהי'], 'בוא/י': ['בוא', 'בואי'], 'תגריל/י': ['תגריל', 'תגרילי'], 'קיבל/ה': ['קיבל', 'קיבלה'], 'נדנד/ה': ['נדנד', 'נדנדה'], 'שלו/שלה': ['שלו', 'שלה'], 'אצלו/אצלה': ['אצלו', 'אצלה'], 'ירצה/תרצה': ['ירצה', 'תרצה'], 'יפתח/תפתח': ['יפתח', 'תפתח'], 'תראה/י': ['תראה', 'תראי'], 'תקליט/י': ['תקליט', 'תקליטי'], 'תכתוב/י': ['תכתוב', 'תכתבי'], 'יושב/ת': ['יושב', 'יושבת'], 'מכיר/ה': ['מכיר', 'מכירה'], 'הגיב/ה': ['הגיב', 'הגיבה'], 'שלח/ה': ['שלח', 'שלחה'], 'תוסיף/י': ['תוסיף', 'תוסיפי'], 'תעזור/י': ['תעזור', 'תעזרי'], 'תזכה/י': ['תזכה', 'תזכי'], 'שדכן/ית': ['שדכן', 'שדכנית'], 'תפספס/י': ['תפספס', 'תפספסי'] };
 const GRE = new RegExp('(^|[^\\u0590-\\u05FF])(' + Object.keys(GW).sort((a, b) => b.length - a.length).map((k) => k.replace('/', '\\/')).join('|') + ')(?![\\u0590-\\u05FF])', 'g');
 const gx = (str, g) => (g === 'm' || g === 'f') ? String(str).replace(GRE, (m, pre, w) => pre + GW[w][g === 'm' ? 0 : 1]) : String(str);
 const gOther = (str, g) => gx(str, g).replace(/\//g, '\u2060/');
@@ -143,7 +144,8 @@ function myAvatar(size, font) {
 const KEY = {
   guests: (r) => r.id, posts: (r) => r.id, messages: (r) => r.id,
   reactions: (r) => r.post_id + '|' + r.guest_id + '|' + r.kind,
-  nudges: (r) => r.from_id + '|' + r.to_id
+  nudges: (r) => r.from_id + '|' + r.to_id,
+  announcements: (r) => r.id, schedule: (r) => r.id
 };
 function upsertRow(t, row) {
   if (!row) return;
@@ -162,6 +164,7 @@ const DB = {
   ch: null,
   async boot() {
     if (!REMOTE) {
+      D.schedule = [['12:00', 'קבלת פנים', 'אוכל קטן, חיבוקים גדולים'], ['13:00', 'חופה', 'תפסו מקום, ותכינו טישו'], ['13:45', 'אוכל', 'מה שבצלחת נשאר בצלחת'], ['15:00', 'רחבה', 'הדיג׳יי כבר מחכה לכם'], ['18:00', 'הסעות חזרה', 'תל אביב · חיפה']].map((x, i) => ({ id: 's' + i, at: x[0], title: x[1], sub: x[2] }));
       D.guests = DEMO_GUESTS.map((g) => Object.assign({ created_at: new Date().toISOString(), photo_url: null }, g));
       const saved = store.get('demo', null);
       if (saved) { D.meId = 'me'; D.guests.unshift(saved); fillFromMe(); }
@@ -273,14 +276,18 @@ const DB = {
   },
   async loadAll() {
     if (!REMOTE) return;
-    const [g, p, r, n, m, a] = await Promise.all([
+    const [g, p, r, n, m, a, an, sc] = await Promise.all([
       sb.from('guests').select(GCOLS).order('created_at'),
       sb.from('posts').select('*').order('created_at', { ascending: false }).limit(800),
       sb.from('reactions').select('post_id,guest_id,kind,created_at'),
       sb.from('nudges').select('*'),
       sb.from('messages').select('*').order('created_at').limit(2000),
-      sb.rpc('is_admin')
+      sb.rpc('is_admin'),
+      sb.from('announcements').select('*').order('created_at', { ascending: false }).limit(20),
+      sb.from('schedule').select('*')
     ]);
+    if (an.data) D.announcements = an.data;
+    if (sc.data) D.schedule = sc.data;
     D.admin = !!a.data;
     if (g.data) D.guests = g.data;
     if (p.data) { D.posts = []; p.data.forEach((row) => upsertRow('posts', row)); }
@@ -300,7 +307,7 @@ const DB = {
   subscribe() {
     if (!REMOTE || this.ch) return;
     let c = sb.channel('wedding-live');
-    ['guests', 'posts', 'reactions', 'nudges', 'messages'].forEach((t) => {
+    ['guests', 'posts', 'reactions', 'nudges', 'messages', 'announcements', 'schedule'].forEach((t) => {
       c = c.on('postgres_changes', { event: '*', schema: 'public', table: t }, (p) => applyRT(t, p));
     });
     this.ch = c.subscribe();
@@ -408,6 +415,7 @@ function vA2hs() {
   return '<div class="scrim" data-close="a2hs"><div class="sheet" role="dialog" aria-label="הוספה למסך הבית"><div class="hd"><b>📲 שימו אותנו במסך הבית</b><button class="iconbtn" data-act="closeA2hs" aria-label="סגירה">' + ICON.close + '</button></div>' +
     '<p class="sub" style="margin:0">ככה חוזרים לקיר בלחיצה אחת כל הערב, בלי לחפש שוב את הברקוד.</p>' +
     '<ol class="steps">' + steps.map((s) => '<li>' + s + '</li>').join('') + '</ol>' +
+    (REMOTE && VAPID ? '<p class="note" style="margin:0">אחרי זה פותחים מהמסך הבית ומפעילים התראות, ככה לא מפספסים נדנוד או הודעה מסתיו ועדן 🔔</p>' : '') +
     (installEvt ? '<button class="btn" data-act="install">להוסיף עכשיו</button><button class="textbtn" data-act="closeA2hs">אחר כך</button>' : '<button class="btn" data-act="closeA2hs">הבנתי, יאללה לקיר</button>') +
   '</div></div>';
 }
@@ -425,7 +433,9 @@ const unreadChats = () => chatPeople().filter((g) => unread(g.id)).length;
 function vPanel() {
   if (!S.panel) return '';
   let body;
-  if (S.panel === 'chats') {
+  if (S.panel === 'schedule') {
+    body = vSchedule();
+  } else if (S.panel === 'chats') {
     const people = chatPeople().map((g) => {
       const msgs = D.messages.filter((m) => (m.from_id === g.id && m.to_id === D.meId) || (m.from_id === D.meId && m.to_id === g.id)).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
       const last = msgs[msgs.length - 1];
@@ -440,7 +450,81 @@ function vPanel() {
     body = list.length ? list.map((n) => '<button class="li' + (String(n.t || '') > seen ? ' fresh' : '') + '" data-act="openNotif" data-arg="' + n.kind + ':' + n.g + '">' + av(guest(n.g), 48, 20) + '<span class="lt"><span>' + txt(n) + '</span><small>' + ago(n.t) + '</small></span></button>').join('')
       : '<div class="empty"><div style="font-size:48px">🔔</div><b>שקט כאן בינתיים</b><span>נדנודים ותגובות לברכות שלך יופיעו כאן.</span></div>';
   }
-  return '<div class="chat" role="dialog" aria-label="' + (S.panel === 'chats' ? 'צ\'אטים' : 'התראות') + '"><div class="chathd"><button class="iconbtn" data-act="closePanel" aria-label="חזרה">' + ICON.back + '</button><b style="font-family:var(--display);font-weight:400;font-size:24px">' + (S.panel === 'chats' ? 'הצ\'אטים שלך' : 'התראות') + '</b></div><div class="msgs list" data-keep="panel">' + body + '</div></div>';
+  return '<div class="chat" role="dialog" aria-label="' + (S.panel === 'chats' ? 'צ\'אטים' : S.panel === 'schedule' ? 'לו״ז' : 'התראות') + '"><div class="chathd"><button class="iconbtn" data-act="closePanel" aria-label="חזרה">' + ICON.back + '</button><b style="font-family:var(--display);font-weight:400;font-size:24px">' + (S.panel === 'chats' ? 'הצ\'אטים שלך' : S.panel === 'schedule' ? 'מה עכשיו? ⏰' : 'התראות') + '</b></div><div class="msgs list" data-keep="panel">' + body + '</div></div>';
+}
+
+/* schedule of the day */
+const DAY = '2027-05-28';
+const atDate = (hhmm) => new Date(DAY + 'T' + hhmm + ':00+03:00');
+function schedNow() {
+  const items = D.schedule.slice().sort((a, b) => a.at.localeCompare(b.at));
+  if (!items.length) return null;
+  const now = Date.now();
+  let cur = -1;
+  items.forEach((x, i) => { if (atDate(x.at).getTime() <= now) cur = i; });
+  const day = now >= atDate('00:00').getTime() && now < atDate('23:59').getTime() + 6 * 3600000;
+  return { items, cur, day };
+}
+function vNowCard() {
+  const s = schedNow(); if (!s) return '';
+  let main, sub;
+  if (!s.day || s.cur === -1) { main = 'הלו״ז של היום'; sub = s.items.slice(0, 3).map((x) => x.at + ' ' + x.title).join(' · '); }
+  else { const c = s.items[s.cur], n = s.items[s.cur + 1]; main = 'עכשיו: ' + c.title; sub = n ? 'אחר כך: ' + n.title + ' · ' + n.at : (c.sub || 'תהנו!'); }
+  return '<button class="nowcard" data-act="openPanel" data-arg="schedule"><span class="ic" aria-hidden="true">' + ICON.clock + '</span><span class="lt"><b>' + esc(main) + '</b><small>' + esc(sub) + '</small></span><span class="go">לו״ז</span></button>';
+}
+function vSchedule() {
+  const s = schedNow(); if (!s) return '<div class="empty"><b>הלו״ז עוד לא פורסם</b></div>';
+  return '<div class="tl">' + s.items.map((x, i) => {
+    const st = s.day && s.cur >= 0 ? (i < s.cur ? 'done' : i === s.cur ? 'now' : 'next') : 'next';
+    return '<div class="tli ' + st + '"><span class="dot" aria-hidden="true"></span><span class="tm">' + esc(x.at) + '</span><div class="box"><b>' + esc(x.title) + (st === 'now' ? '<span class="nowpill">עכשיו</span>' : '') + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
+function vAnn() {
+  const a = D.announcements.slice().sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))[0];
+  if (!a || store.get('annDismissed', '') === a.id) return '';
+  return '<div class="ann" role="status"><div class="lt"><b>📣 מסתיו ועדן</b><span>' + esc(a.body) + '</span><small>' + ago(a.created_at) + '</small></div><button class="iconbtn" style="background:transparent" data-act="dismissAnn" data-arg="' + a.id + '" aria-label="סגירה">' + ICON.close + '</button></div>';
+}
+
+/* notifications on the phone */
+const VAPID = CFG.vapidPublicKey || '';
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function pushState() {
+  if (!REMOTE || !VAPID) return 'unsupported';
+  if (IOS && !isStandalone()) return 'need-home';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return S.pushOn ? 'on' : 'off';
+}
+function b64u(s) { const pad = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); }
+async function savePush(sub) { const j = sub.toJSON(); const { error } = await sb.rpc('save_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); if (error) throw error; }
+async function enablePush() {
+  const st = pushState();
+  store.set('askedPush', 1);
+  if (st === 'need-home') return set({ pushAsk: false, a2hs: true });
+  if (st === 'unsupported') { set({ pushAsk: false }); return toast('הטלפון הזה לא תומך בהתראות מהאפליקציה.'); }
+  if (st === 'denied') { set({ pushAsk: false }); return toast('ההתראות חסומות. אפשר לפתוח אותן בהגדרות הטלפון ← התראות.'); }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { set({ pushAsk: false }); return toast('ההתראות לא אושרו. אפשר להפעיל אחר כך מ"אני".'); }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+    await savePush(sub);
+    set({ pushOn: true, pushAsk: false });
+    toast('התראות פעילות 🔔');
+  } catch (e) { set({ pushAsk: false }); toast('לא הצלחנו להפעיל התראות. ' + errText(e)); }
+}
+function vPushAsk() {
+  if (!S.pushAsk) return '';
+  return '<div class="scrim" data-close="push"><div class="sheet" role="dialog" aria-label="הפעלת התראות"><div class="hd"><b>🔔 שלא תפספס/י כלום</b><button class="iconbtn" data-act="closePushAsk" aria-label="סגירה">' + ICON.close + '</button></div>' +
+    '<p class="sub" style="margin:0">נדנודים, הודעות בצ\'אט, תגובות לברכות שלך ועדכונים מסתיו ועדן (כמו "החופה מתחילה"). גם כשהטלפון בכיס.</p>' +
+    '<button class="btn" data-act="enablePush">להפעיל התראות</button><button class="textbtn" data-act="closePushAsk">לא עכשיו</button></div></div>';
+}
+function vPushRow() {
+  const st = pushState();
+  if (st === 'unsupported') return '';
+  const right = st === 'on' ? '<b>פעילות ✓</b>' : st === 'denied' ? '<b class="note" style="font-size:14px">חסומות בהגדרות הטלפון</b>' : st === 'need-home' ? '<button class="pill" data-act="showA2hs">קודם למסך הבית</button>' : '<button class="pill" data-act="enablePush">' + ICON.bell + 'להפעיל</button>';
+  return '<div class="r"><span>התראות</span>' + right + '</div>';
 }
 
 /* wall */
@@ -467,6 +551,7 @@ function vWall() {
   let h = '';
   const m = me();
   if (S.joined && m) h += '<div class="banner">' + myAvatar(44, 18) + '<div class="t"><b>' + esc(first(m)) + ', את/ה בפנים! 🎉</b><button class="nowrap linkish" data-act="tab" data-arg="who">תראה/י מי עוד פה ←</button></div><button class="iconbtn" style="border:0;background:transparent" data-act="dismissJoined" aria-label="סגירה">' + ICON.close + '</button></div>';
+  h += vAnn() + vNowCard();
   const posts = visiblePosts();
   if (!posts.length) {
     h += '<div class="stack" style="gap:14px">' +
@@ -528,7 +613,7 @@ function vMe() {
       '<div style="text-align:center">"' + esc(m.fact || 'עוד לא סיפרת עובדה מוזרה. חבל.') + '"</div></div>' +
     '<div class="rows"><div class="r"><span>שולחן</span><b>' + (m.table_no ? m.table_no : 'סרקו את הברקוד בשולחן') + '</b></div>' +
       '<div class="r"><span>טלפון</span><b dir="ltr">' + esc(store.get('phone', '') || 'לא צוין') + '</b></div>' +
-      '<div class="r"><span>אינסטגרם</span><b dir="ltr">' + esc(m.insta ? '@' + m.insta : 'לא צוין') + '</b></div></div>' +
+      '<div class="r"><span>אינסטגרם</span><b dir="ltr">' + esc(m.insta ? '@' + m.insta : 'לא צוין') + '</b></div>' + vPushRow() + '</div>' +
     '<div class="grid2" style="margin-top:14px;gap:10px"><button class="outline" data-act="edit">עריכת פרופיל</button><button class="outline" data-act="pickSelfie">' + ICON.cam + 'סלפי חדש</button></div>' +
     (REMOTE ? '' : '<p class="note" style="text-align:center;margin-top:14px">מצב הדגמה: הנתונים נשמרים רק בטלפון הזה.</p>');
 }
@@ -621,7 +706,7 @@ function render() {
   else if (S.screen === 'login') html = vLogin();
   else if (S.screen === 'app') html = vApp();
   else html = vSignup();
-  if (S.screen === 'app') html += vA2hs();
+  if (S.screen === 'app') html += vA2hs() + vPushAsk();
   app.innerHTML = gx(html, S.gender) + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
   app.querySelectorAll('[data-keep]').forEach((el) => {
     const k = keep[el.dataset.keep];
@@ -757,7 +842,7 @@ async function submitStep() {
     S.selfieRef = null; S.selfieUrl = null; S.busy = false;
     if (S.editing) return set({ screen: 'app', tab: 'me', editing: false });
     enterApp();
-    if (!isStandalone()) set({ a2hs: true });
+    if (!isStandalone()) set({ a2hs: true }); else if (pushState() === 'off') set({ pushAsk: true });
   } catch (e) {
     S.busy = false;
     if (/phone_taken/.test((e && e.message) || '')) return set({ regErr: 'taken' });
@@ -829,6 +914,10 @@ const ACT = {
   },
   edit() { fillFromMe(); set({ screen: 'signup', editing: true }); },
   closeA2hs() { set({ a2hs: false }); },
+  showA2hs() { set({ a2hs: true }); },
+  enablePush() { enablePush(); },
+  closePushAsk() { store.set('askedPush', 1); set({ pushAsk: false }); },
+  dismissAnn(_, id) { store.set('annDismissed', id); render(); },
   async install() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; set({ a2hs: false }); },
   openPanel(_, a) { if (a === 'notifs') { S.panelSeen = store.get('notifSeen', ''); const l = notifs(); if (l.length) store.set('notifSeen', String(l[0].t || '')); } set({ panel: a }); },
   closePanel() { set({ panel: null }); },
@@ -840,7 +929,7 @@ app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || !app.contains(el)) {
     const sc = e.target.classList && e.target.classList.contains('scrim') ? e.target.dataset.close : null;
-    if (sc === 'composer' && !S.sending) ACT.closeComposer(); else if (sc === 'guest') ACT.closeGuest(); else if (sc === 'a2hs') ACT.closeA2hs();
+    if (sc === 'composer' && !S.sending) ACT.closeComposer(); else if (sc === 'guest') ACT.closeGuest(); else if (sc === 'a2hs') ACT.closeA2hs(); else if (sc === 'push') ACT.closePushAsk();
     return;
   }
   if (el.getAttribute('aria-disabled') === 'true') return;
@@ -878,6 +967,8 @@ setInterval(() => { if (S.screen === 'app' && S.tab === 'wall' && !S.composer &&
 
 /* ---------- start ---------- */
 if (CONFIGURED && !REMOTE) { S.screen = 'setupError'; render(); return; }
+const swReady = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : null;
+setInterval(() => { if (S.screen === 'app' && D.schedule.length && !document.hidden) scheduleRender(); }, 60000);
 render();
 const bootTimeout = setTimeout(() => { if (S.screen === 'splash') set({ screen: 'welcome' }); }, 7000);
 DB.boot().then(async () => {
@@ -889,6 +980,8 @@ DB.boot().then(async () => {
     const unseen = D.nudges.filter((n) => n.to_id === D.meId && !store.get('seenNudges', {})[n.from_id]);
     if (unseen.length) onNudgeIn(unseen[unseen.length - 1].from_id);
     set({ screen: 'app', tab: 'wall' });
+    if (swReady) { try { const reg = await swReady; const sub = reg && reg.pushManager && await reg.pushManager.getSubscription(); if (sub) { S.pushOn = true; savePush(sub).catch(() => {}); } } catch (e) {} }
+    if (pushState() === 'off' && !store.get('askedPush', 0)) set({ pushAsk: true });
   } else if (S.screen === 'splash') set({ screen: 'welcome' });
 }).catch(() => { clearTimeout(bootTimeout); if (S.screen === 'splash') set({ screen: 'welcome' }); });
 })();

@@ -12,6 +12,9 @@
 | `admin.html` | עמוד ניהול לזוג: הסתרת ברכות, ברכות פרטיות, רשימת אורחים |
 | `qr.html` | ברקודים להדפסה, אחד לכל שולחן |
 | `supabase/schema.sql` | מסד הנתונים, הרשאות, אחסון קבצים ועדכון חי |
+| `supabase/push.sql` | התראות, הודעות מהזוג לכולם, והלו״ז |
+| `supabase/functions/notify/index.ts` | שולח את ההתראות לטלפונים |
+| `sw.js` | מציג התראות גם כשהאפליקציה סגורה |
 
 ## הקמה ב-Supabase (פעם אחת)
 
@@ -22,3 +25,10 @@
    לפחות 6 תווים. אחר כך נכנסים ל-`admin.html` עם הקוד.
 
 בלי `config.js` מלא האפליקציה רצה במצב הדגמה, עם אורחים לדוגמה, והנתונים נשמרים רק בטלפון.
+
+## התראות (פעם אחת)
+
+1. **SQL Editor**: להריץ את `supabase/push.sql`.
+2. **Edge Functions** ← Deploy a new function ← Via Editor ← שם: `notify` ← להדביק את `supabase/functions/notify/index.ts` ← Deploy. בהגדרות הפונקציה לכבות **Verify JWT**.
+3. **Edge Functions ← Secrets**: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `WEBHOOK_SECRET` (המפתח הציבורי נמצא ב-`config.js`, השניים האחרים לא נשמרים בריפו).
+4. **SQL Editor**, שאילתה נפרדת: `update public.settings set value = '<WEBHOOK_SECRET>' where key = 'webhook_secret';`

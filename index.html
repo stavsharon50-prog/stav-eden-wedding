@@ -320,6 +320,30 @@ textarea.input{height:auto;padding:14px 16px;font-size:17px;resize:none}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:48px 20px;color:var(--ink-2)}
 .empty .outline{margin-top:8px}
 .topbar .h2{margin:0}
+.nowcard{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--card-solid);border-radius:20px;padding:12px 14px;margin-bottom:14px;text-align:right;color:var(--ink)}
+.nowcard .ic{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nowcard .go{height:36px;padding:0 12px;border-radius:12px;background:var(--fill);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;flex-shrink:0}
+.nowcard .lt b{font-size:16px}
+.ann{display:flex;align-items:flex-start;gap:8px;background:var(--hero);color:#fff;border-radius:20px;padding:14px 14px 14px 6px;margin-bottom:14px}
+.ann .lt{font-size:16px;gap:4px}
+.ann .lt small{color:rgba(255,255,255,.8)}
+.ann .iconbtn{color:#fff;width:36px;height:36px}
+.tl{display:flex;flex-direction:column;padding:8px 4px}
+.tli{position:relative;display:flex;gap:12px;padding-bottom:14px}
+.tli::before{content:"";position:absolute;right:9px;top:30px;bottom:-4px;width:2px;background:var(--line)}
+.tli:last-child::before{display:none}
+.tli .dot{width:20px;height:20px;border-radius:50%;margin-top:12px;flex-shrink:0;background:var(--card-solid);border:2px solid #B8AEA2;box-sizing:border-box}
+.tli.done .dot{background:var(--fill);border-color:var(--fill)}
+.tli.now .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 6px rgba(194,54,110,.2)}
+.tli .tm{width:50px;flex-shrink:0;padding-top:12px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.tli .box{flex:1;min-width:0;background:var(--card-solid);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tli .box b{font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tli .box small{font-size:14px;color:var(--muted)}
+.tli.done .box{opacity:.55}
+.tli.now .box{background:var(--hero);color:#fff}
+.tli.now .box small{color:rgba(255,255,255,.85)}
+.nowpill{background:#fff;color:var(--accent);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.rows .pill{border:0;cursor:pointer}
 
 </style>
 </head>
@@ -327,8 +351,8 @@ textarea.input{height:auto;padding:14px 16px;font-size:17px;resize:none}
 <div id="shell"><div id="app"></div><div id="fx" aria-hidden="true"></div></div>
 <input type="file" id="pickPhoto" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
 <input type="file" id="pickSelfie" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
