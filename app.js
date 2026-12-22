@@ -451,7 +451,7 @@ function vAudio(key, url, secs) {
   return '<div class="audio"><button class="playbtn" data-act="play" data-arg="' + esc(key) + '" data-src="' + esc(url) + '" aria-label="' + (on ? 'עצירה' : 'השמעת ההקלטה') + '">' + (on ? ICON.pause : ICON.play) + '</button><div class="abar"><i data-prog="' + esc(key) + '"></i></div><span class="secs">' + fmtSecs(secs) + '</span></div>';
 }
 function vPost(p) {
-  const g = guest(p.guest_id) || { id: p.guest_id, name: 'אורח/ת' };
+  const g = guest(p.guest_id) || { id: p.guest_id, name: 'אורח' };
   const counts = {}, mine = {};
   D.reactions.forEach((r) => { if (r.post_id === p.id) { counts[r.kind] = (counts[r.kind] || 0) + 1; if (r.guest_id === D.meId) mine[r.kind] = 1; } });
   const photo = mediaUrl(p.photo_path), audio = mediaUrl(p.audio_path);
@@ -499,7 +499,7 @@ function vWho() {
   const others = D.guests.filter((g) => g.id !== D.meId);
   const m = me(), myTable = m && m.table_no;
   if (!others.length) return '<div class="stack" style="align-items:center;text-align:center;padding:40px 12px;gap:10px"><div style="font-size:56px">👀</div><h3 class="h2" style="font-size:28px">עוד אין פה אף אחד</h3><p class="sub">את/ה הראשון/ה. תגיד/י לשולחן לסרוק את הברקוד.</p></div>';
-  const singles = others.filter((g) => g.status === 'looking' || g.status === 'dance');
+  const singles = others.filter((g) => g.status === 'looking');
   const spot = singles.length ? singles[S.spot % singles.length] : null;
   const q = (S.whoQ || '').trim();
   let shown = others;
@@ -509,7 +509,7 @@ function vWho() {
   const filters = [['all', 'כולם'], ['single', 'רווקים']].concat(myTable ? [['table', 'השולחן שלי']] : []);
   return '<div class="sub sm" style="margin-bottom:12px">' + others.length + ' אורחים כבר פה. בוא/י להכיר.<span class="legend"><i class="sdot" style="background:' + RING.looking + '"></i>רווקים <i class="sdot" style="background:' + RING.taken + '"></i>תפוסים</span></div>' +
     (spot ? '<div class="spot"><div class="k">' + gOther('מישהו/י', spot.gender) + ' שכדאי להכיר הערב 💘</div><div class="row">' + av(spot, 72, 30, 'border:3px solid #fff') + '<div><div class="name">' + esc(spot.name) + '</div><div style="font-size:15px">' + (spot.fact ? '"' + esc(spot.fact) + '"' : (spot.table_no ? 'שולחן ' + spot.table_no : '')) + '</div></div></div>' +
-      '<div class="grid2" style="gap:10px"><button class="spotbtn w" data-act="openGuest" data-arg="' + spot.id + '">בוא/י נראה</button><button class="spotbtn o" data-act="shuffle">תגריל/י עוד</button></div></div>' : '') +
+      '<div class="grid2" style="gap:10px"><button class="spotbtn w" data-act="openGuest" data-arg="' + spot.id + '">בוא/י נראה</button><button class="spotbtn o" data-act="shuffle">תגריל/י עוד</button></div></div>' : '<div class="spot"><div class="k">מישהו/י שכדאי להכיר הערב 💘</div><div style="font-size:16px">עוד אין פה רווקים שפתוחים להצעות. תבדקו שוב אחרי החופה 😉</div><button class="spotbtn w" data-act="shuffle">לבדוק שוב</button></div>') +
     '<div class="filters">' + filters.map((f) => '<button class="chip ' + sel(S.whoFilter === f[0]) + '" data-act="whoFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.whoFilter === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
     '<div class="searchbox" style="margin-top:0"><input id="whoq" class="input" type="search" placeholder="חיפוש לפי שם" data-field="whoQ" value="' + esc(S.whoQ || '') + '" aria-label="חיפוש אורח לפי שם"></div>' +
     (shown.length ? '<div class="grid2">' + shown.map((g) => '<button class="guest" data-act="openGuest" data-arg="' + g.id + '"><div style="position:relative">' + av(g, 68, 28) + (D.nudges.some((n) => n.from_id === D.meId && n.to_id === g.id) ? '<span class="wave" aria-hidden="true">👉</span>' : '') + '</div><span class="nm">' + esc(g.name) + '</span>' + (g.status !== 'hidden' ? '<span class="tag">' + gOther(STATUS[g.status], g.gender) + '</span>' : '') + '<span class="fact">' + esc(g.fact || (g.table_no ? 'שולחן ' + g.table_no : '')) + '</span></button>').join('') + '</div>'
@@ -576,7 +576,7 @@ function vChat() {
   const theyNudged = D.nudges.some((n) => n.from_id === g.id && n.to_id === D.meId);
   const allowed = canChat(g.id);
   return '<div class="chat" role="dialog" aria-label="צ\'אט עם ' + esc(first(g)) + '">' +
-    '<div class="chathd"><button class="iconbtn" data-act="closeChat" aria-label="חזרה">' + ICON.back + '</button>' + av(g, 44, 20) + '<div style="flex:1;min-width:0"><b style="font-size:17px">' + esc(g.name) + '</b><div class="note" style="margin:0">' + (g.table_no ? 'שולחן ' + g.table_no : 'אורח/ת בחתונה') + '</div></div></div>' +
+    '<div class="chathd"><button class="iconbtn" data-act="closeChat" aria-label="חזרה">' + ICON.back + '</button>' + av(g, 44, 20) + '<div style="flex:1;min-width:0"><b style="font-size:17px">' + esc(g.name) + '</b><div class="note" style="margin:0">' + (g.table_no ? 'שולחן ' + g.table_no : gOther('אורח/ת', g.gender) + ' בחתונה') + '</div></div></div>' +
     '<div class="msgs" data-keep="msgs">' + (theyNudged ? '<div class="sys">' + esc(first(g)) + ' ' + gOther('נדנד/ה', g.gender) + ' לך 👉 תגידו שלום</div>' : '') +
       msgs.map((m) => '<div class="msg ' + (m.from_id === D.meId ? 'me' : 'them') + '">' + esc(m.body) + '</div>').join('') + '</div>' +
     (allowed ? '<div class="chatin"><input id="chatq" class="input" type="text" maxlength="500" placeholder="לכתוב משהו..." data-field="chatDraft" value="' + esc(S.chatDraft) + '" enterkeyhint="send"><button class="sendbtn" data-act="sendChat" aria-label="שליחה" aria-disabled="' + !S.chatDraft.trim() + '">' + ICON.send + '</button></div>'
