@@ -589,8 +589,15 @@ function render() {
 }
 let K = 1;
 function set(o) { Object.assign(S, o); render(); }
+function errText(e) {
+  const m = String((e && (e.message || e.error_description || e.msg)) || '');
+  if (/anonymous sign-ins are disabled/i.test(m)) return 'ההרשמה עוד סגורה: צריך להדליק Anonymous sign-ins ב-Supabase.';
+  if (/could not find the function|schema cache|does not exist/i.test(m)) return 'מסד הנתונים עוד לא מוכן: צריך להריץ את schema.sql ב-Supabase.';
+  if (/failed to fetch|network/i.test(m)) return 'אין חיבור לאינטרנט. נסו שוב עוד רגע.';
+  return ERR + (m ? ' (' + m.slice(0, 120) + ')' : '');
+}
 let toastT = 0;
-function toast(t) { S.toast = t; render(); clearTimeout(toastT); toastT = setTimeout(() => { S.toast = ''; render(); }, 3200); }
+function toast(t) { S.toast = t; render(); clearTimeout(toastT); toastT = setTimeout(() => { S.toast = ''; render(); }, 7000); }
 function enterApp() { set({ screen: 'app', tab: 'wall', joined: true, editing: false, busy: false }); }
 
 function confetti() {
@@ -707,13 +714,13 @@ async function submitStep() {
   } catch (e) {
     S.busy = false;
     if (/phone_taken/.test((e && e.message) || '')) return set({ regErr: 'taken' });
-    toast(ERR);
+    toast(errText(e));
   }
 }
 async function doLogin(phone) {
   S.busy = true; S.loginErr = ''; render();
   try { const ok = await DB.claim(phone); S.busy = false; if (ok) enterApp(); else set({ screen: 'login', loginPhone: phone, loginErr: 'notfound' }); }
-  catch (e) { S.busy = false; toast(ERR); }
+  catch (e) { S.busy = false; toast(errText(e)); }
 }
 
 const ACT = {
