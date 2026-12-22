@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>סתיו ועדן · ברקודים לשולחנות</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+:root{--ink:#1E1B18;--ink-2:#3A3530;--muted:#6B635B;--ground:#FFF5EF;--accent:#C2366E;--soft:#FBD6E5;--display:'Secular One','Rubik',Arial,sans-serif;--body:'Rubik',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body)}
+.controls{max-width:860px;margin:0 auto;padding:24px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.controls h1{width:100%;margin:0;font-family:var(--display);font-weight:400;font-size:32px}
+.controls label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.controls input{height:44px;border-radius:12px;border:2px solid rgba(30,27,24,.1);padding:0 12px;font:inherit;width:120px}
+.controls button{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.controls p{width:100%;margin:0;font-size:14px;color:var(--muted)}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:860px;margin:0 auto;padding:0 16px 40px}
+.card{background:#fff;border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;break-inside:avoid;border:1px solid rgba(30,27,24,.08)}
+.card .logo{width:40px;height:36px;object-fit:contain}
+.card .t{font-family:var(--display);font-size:30px;line-height:1}
+.card .qr{width:170px;height:170px}
+.card .qr svg{width:100%;height:100%;display:block}
+.card .h{font-family:var(--display);font-size:22px;line-height:1.15}
+.card .s{font-size:13px;color:var(--ink-2)}
+@media (max-width:520px){.sheet{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  .controls{display:none}
+  .sheet{padding:0;gap:8mm;max-width:none}
+  .card{border:1px dashed #bbb;border-radius:4mm;height:128mm;justify-content:center}
+  @page{size:A4;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div class="controls">
+  <h1>ברקודים לשולחנות</h1>
+  <p>כל ברקוד פותח את האפליקציה ושומר את מספר השולחן, ככה ב"מי פה?" רואים מי יושב איפה. 4 כרטיסים בעמוד A4, גוזרים ומעמידים על השולחן.</p>
+  <label for="from">משולחן<input id="from" type="number" min="1" value="1"></label>
+  <label for="to">עד שולחן<input id="to" type="number" min="1" value="30"></label>
+  <button id="go">ליצור</button>
+  <button id="print">להדפיס</button>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function () {
+  const base = location.href.replace(/qr\.html.*$/, '');
+  function card(n) {
+    const url = base + (n ? '?t=' + n : '');
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    return '<div class="card"><img class="logo" src="assets/logo.png" alt="">' + (n ? '<div class="t">שולחן ' + n + '</div>' : '<div class="t">סתיו ועדן</div>') +
+      '<div class="qr" role="img" aria-label="ברקוד">' + qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div>' +
+      '<div class="h">סרקו, תכירו, תברכו 💌</div><div class="s">ברכות, הקלטות ותמונות לסתיו ועדן, ומי עוד יושב פה</div></div>';
+  }
+  function build() {
+    const a = Math.max(1, parseInt(document.getElementById('from').value, 10) || 1);
+    const b = Math.min(300, Math.max(a, parseInt(document.getElementById('to').value, 10) || a));
+    let h = ''; for (let n = a; n <= b; n++) h += card(n);
+    h += card(0);
+    document.getElementById('sheet').innerHTML = h;
+  }
+  document.getElementById('go').addEventListener('click', build);
+  document.getElementById('print').addEventListener('click', () => window.print());
+  build();
+})();
+</script>
+</body>
+</html>

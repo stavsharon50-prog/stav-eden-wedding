@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>סתיו ועדן · ניהול</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+:root{--ink:#1E1B18;--ink-2:#3A3530;--muted:#6B635B;--ground:#FFF5EF;--card:#FFFFFF;--line:rgba(30,27,24,.10);--accent:#C2366E;--soft:#FBD6E5;--fill:#1E1B18;--error:#B42318;
+  --display:'Secular One','Rubik',Arial,sans-serif;--body:'Rubik',Arial,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+main{max-width:860px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:400;font-size:36px;margin:0}
+h2{font-size:18px;margin:0}
+button,input{font-family:inherit;font-size:16px}
+.btn{height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--fill);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.input{height:48px;border-radius:12px;border:2px solid var(--line);padding:0 14px;background:#fff;width:100%;max-width:320px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:34px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--card);cursor:pointer;font-weight:500}
+.tabs button.on{background:var(--fill);color:#fff}
+.post{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.post.hidden{opacity:.55}
+.post .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post .hd small{color:var(--muted)}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--soft)}
+.tag.dark{background:var(--fill);color:#fff}
+.post img{max-width:100%;max-height:360px;border-radius:12px;object-fit:cover}
+.post p{margin:0;white-space:pre-wrap}
+.post .acts{display:flex;gap:8px}
+.post .acts button{height:36px;padding:0 12px;border-radius:10px;border:0;background:var(--ground);cursor:pointer;font-size:14px;font-weight:500}
+.tablewrap{overflow-x:auto;background:var(--card);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:500}
+td.num{font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted)}
+.err{color:var(--error);font-weight:500}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main id="app"><p class="note">טוען...</p></main>
+<script src="config.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const CFG = window.WEDDING_CONFIG || {};
+  if (!CFG.supabaseUrl || !window.supabase) { app.innerHTML = '<h1>ניהול</h1><p class="err">אין חיבור למסד הנתונים. בדקו אינטרנט ואת config.js.</p>'; return; }
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, storageKey: 'se-wedding-auth' } });
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const STATUS = { hidden: 'סודי', looking: 'רווק/ה ופתוח/ה', dance: 'רווק/ה, לרקוד', taken: 'תפוס/ה', complicated: 'מסובך' };
+  const S = { tab: 'posts', posts: [], guests: [], names: {}, urls: {}, err: '' };
+
+  function url(ref) {
+    if (!ref) return '';
+    const i = ref.indexOf('/'), b = ref.slice(0, i), p = ref.slice(i + 1);
+    return b === 'media' ? sb.storage.from('media').getPublicUrl(p).data.publicUrl : (S.urls[ref] || '');
+  }
+  async function session() {
+    const { data } = await sb.auth.getSession();
+    if (data.session) return;
+    const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error;
+  }
+  async function load() {
+    const [p, g] = await Promise.all([sb.from('posts').select('*').order('created_at', { ascending: false }), sb.rpc('admin_guests')]);
+    S.posts = p.data || []; S.guests = g.data || [];
+    S.names = {}; S.guests.forEach((x) => { S.names[x.id] = x; });
+    const priv = []; S.posts.forEach((x) => [x.photo_path, x.audio_path].forEach((r) => { if (r && r.indexOf('private/') === 0 && !S.urls[r]) priv.push(r.slice(8)); }));
+    if (priv.length) { const { data } = await sb.storage.from('private').createSignedUrls(priv, 86400); (data || []).forEach((d) => { if (d.signedUrl) S.urls['private/' + d.path] = d.signedUrl; }); }
+    render();
+  }
+  function vLogin() {
+    return '<h1>ניהול החתונה</h1><p>הקוד שקבעתם ב-Supabase פותח את הניהול בטלפון הזה.</p>' +
+      '<form id="f" class="row"><label for="code" class="note" style="width:100%">קוד ניהול</label><input id="code" class="input" type="password" autocomplete="off" required><button class="btn">כניסה</button></form>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '');
+  }
+  function vPosts() {
+    if (!S.posts.length) return '<p class="note">עוד אין ברכות.</p>';
+    return S.posts.map((p) => {
+      const g = S.names[p.guest_id] || {};
+      return '<article class="post' + (p.hidden ? ' hidden' : '') + '"><div class="hd"><b>' + esc(g.name || 'אורח') + '</b><small>' + new Date(p.created_at).toLocaleString('he-IL', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + (g.table_no ? ' · שולחן ' + g.table_no : '') + '</small>' +
+        (p.priv ? '<span class="tag dark">🔒 רק לזוג</span>' : '') + (p.hidden ? '<span class="tag">מוסתרת</span>' : '') + '</div>' +
+        (p.photo_path ? '<img src="' + esc(url(p.photo_path)) + '" alt="" loading="lazy">' : '') +
+        (p.audio_path ? '<audio controls preload="none" src="' + esc(url(p.audio_path)) + '"></audio>' : '') +
+        (p.body ? '<p>' + esc(p.body) + '</p>' : '') +
+        '<div class="acts"><button data-hide="' + p.id + '">' + (p.hidden ? 'להחזיר לקיר' : 'להסתיר מהקיר') + '</button><button data-del="' + p.id + '">מחיקה</button></div></article>';
+    }).join('');
+  }
+  function vGuests() {
+    if (!S.guests.length) return '<p class="note">עוד אין אורחים רשומים.</p>';
+    return '<div class="tablewrap"><table><thead><tr><th>שם</th><th>טלפון</th><th>שולחן</th><th>סטטוס</th><th>אינסטגרם</th></tr></thead><tbody>' +
+      S.guests.map((g) => '<tr><td>' + esc(g.name) + '</td><td class="num" dir="ltr">' + esc(g.phone || '') + '</td><td class="num">' + (g.table_no || '') + '</td><td>' + esc(STATUS[g.status] || '') + '</td><td dir="ltr">' + (g.insta ? '@' + esc(g.insta) : '') + '</td></tr>').join('') + '</tbody></table></div>';
+  }
+  function render() {
+    if (S.tab === 'login') { app.innerHTML = vLogin(); return; }
+    const photos = S.posts.filter((p) => p.photo_path).length, voice = S.posts.filter((p) => p.audio_path).length, priv = S.posts.filter((p) => p.priv).length;
+    app.innerHTML = '<div class="row" style="justify-content:space-between"><h1>ניהול החתונה</h1><div class="row"><button class="btn ghost" id="refresh">רענון</button><a class="btn ghost" style="display:flex;align-items:center;text-decoration:none" href="qr.html">ברקודים לשולחנות</a></div></div>' +
+      '<div class="stats"><div class="stat"><b>' + S.guests.length + '</b><span>אורחים נרשמו</span></div><div class="stat"><b>' + S.posts.length + '</b><span>ברכות</span></div><div class="stat"><b>' + photos + '</b><span>תמונות</span></div><div class="stat"><b>' + voice + '</b><span>הקלטות</span></div><div class="stat"><b>' + priv + '</b><span>רק לכם</span></div></div>' +
+      '<div class="tabs"><button data-tab="posts" class="' + (S.tab === 'posts' ? 'on' : '') + '">ברכות</button><button data-tab="guests" class="' + (S.tab === 'guests' ? 'on' : '') + '">אורחים</button></div>' +
+      (S.tab === 'posts' ? vPosts() : vGuests());
+  }
+  app.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = document.getElementById('code').value;
+    S.err = '';
+    try { await session(); const { data, error } = await sb.rpc('become_admin', { p_code: code }); if (error) throw error; if (!data) { S.err = 'הקוד לא נכון.'; return render(); } S.tab = 'posts'; await load(); }
+    catch (err) { S.err = 'לא הצלחנו להתחבר. נסו שוב.'; render(); }
+  });
+  app.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-tab]'); if (t) { S.tab = t.dataset.tab; return render(); }
+    if (e.target.id === 'refresh') return load();
+    const h = e.target.closest('[data-hide]');
+    if (h) { const p = S.posts.find((x) => x.id === h.dataset.hide); const { error } = await sb.from('posts').update({ hidden: !p.hidden }).eq('id', p.id); if (!error) p.hidden = !p.hidden; return render(); }
+    const d = e.target.closest('[data-del]');
+    if (d && window.confirm('למחוק את הברכה לגמרי? אי אפשר לשחזר.')) { const { error } = await sb.from('posts').delete().eq('id', d.dataset.del); if (!error) S.posts = S.posts.filter((x) => x.id !== d.dataset.del); render(); }
+  });
+  (async () => {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data.session) { const a = await sb.rpc('is_admin'); if (a.data) { await load(); return; } }
+    } catch (e) {}
+    S.tab = 'login'; render();
+  })();
+})();
+</script>
+</body>
+</html>
