@@ -131,6 +131,7 @@ textarea.input{resize:none}
     if (error) { S.err = 'לא הצלחנו לטעון את ההזמנה. נסו שוב עוד רגע.'; S.inv = null; return render(); }
     if (!data) { S.inv = false; return render(); }
     S.code = code; S.inv = data;
+    try { const prev = JSON.parse(localStorage.getItem('se_rsvp') || '{}'); localStorage.setItem('se_rsvp', JSON.stringify({ code, name: data.name, phone: digits(S.phone) || prev.phone || '' })); } catch (e) {}
     if (data.status && data.status !== 'pending') { S.status = data.status; S.count = data.count || 1; S.bus = data.bus || ''; S.note = data.note || ''; S.done = true; }
     else S.count = 1;
     try { history.replaceState(null, '', '?c=' + encodeURIComponent(code)); } catch (e) {}
