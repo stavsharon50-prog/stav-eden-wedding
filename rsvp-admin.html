@@ -119,17 +119,18 @@ a{color:var(--accent)}
   function vStats() {
     const L = S.list, yes = L.filter((i) => i.status === 'yes'), maybe = L.filter((i) => i.status === 'maybe'), no = L.filter((i) => i.status === 'no'), pend = L.filter((i) => i.status === 'pending');
     const plus = sum(yes, (i) => Math.max(0, (i.count || 0) - i.invited)), invited = sum(L, (i) => i.invited), yesP = sum(yes, (i) => i.count), maybeP = sum(maybe, (i) => i.count || i.invited);
-    const pct = (n) => invited ? (n / invited * 100) : 0;
+    const base = Math.max(invited, +ls.get('target', 0) || 0), pct = (n) => base ? (n / base * 100) : 0;
     const bySide = (s) => sum(yes.filter((i) => i.side === s), (i) => i.count);
     return '<div class="stats">' +
-      '<div class="stat"><b>' + invited + '</b><span>הוזמנו (אנשים)</span><small>' + L.length + ' הזמנות</small></div>' +
+      '<div class="stat"><input id="target" class="input" type="number" inputmode="numeric" min="0" max="2000" placeholder="250" value="' + esc(ls.get('target', '')) + '" aria-label="כמה הזמנו בסך הכל" style="font-size:22px;font-weight:700;padding:4px 8px;width:100%;text-align:center"><span>הזמנו בסך הכל</span><small>' + (+ls.get('target', 0) ? (+ls.get('target', 0) > invited ? 'עוד ' + (+ls.get('target', 0) - invited) + ' לא ברשימה' : 'כולם ברשימה ✓') : 'מספר כללי, לחישוב') + '</small></div>' +
+      '<div class="stat"><b>' + invited + '</b><span>ברשימה (אנשים)</span><small>' + L.length + ' הזמנות</small></div>' +
       '<div class="stat"><b style="color:var(--yes)">' + yesP + '</b><span>מגיעים (אנשים)</span><small>' + yes.length + ' הזמנות' + (plus ? ' · כולל ' + plus + ' פלוסים' : '') + '</small></div>' +
       '<div class="stat"><b style="color:var(--maybe)">' + maybeP + '</b><span>מתלבטים</span><small>' + maybe.length + ' הזמנות</small></div>' +
       '<div class="stat"><b style="color:var(--no)">' + no.length + '</b><span>לא מגיעים</span><small>הזמנות</small></div>' +
       '<div class="stat"><b>' + pend.length + '</b><span>עוד לא ענו</span><small>' + pend.filter((i) => !i.sent_at).length + ' עוד לא קיבלו הודעה</small></div>' +
       '<div class="stat"><b>' + sum(yes.filter((i) => i.bus === 'tlv'), (i) => i.count) + ' · ' + sum(yes.filter((i) => i.bus === 'hfa'), (i) => i.count) + '</b><span>הסעות</span><small>תל אביב · חיפה</small></div></div>' +
-      '<div class="card" style="gap:8px"><div class="bar" role="img" aria-label="מגיעים ' + yesP + ', מתלבטים ' + maybeP + ' מתוך ' + invited + '"><i style="width:' + pct(yesP) + '%;background:var(--yes)"></i><i style="width:' + pct(maybeP) + '%;background:#E3B23C"></i></div>' +
-      '<div class="legend"><span style="--c:var(--yes)">מגיעים ' + yesP + '</span><span style="--c:#E3B23C">מתלבטים ' + maybeP + '</span><span style="--c:var(--pend-bg)">שאר המוזמנים ' + Math.max(0, invited - yesP - maybeP) + '</span><span style="--c:transparent">צד כלה ' + bySide('bride') + ' · צד חתן ' + bySide('groom') + (bySide('both') ? ' · משותף ' + bySide('both') : '') + '</span></div></div>';
+      '<div class="card" style="gap:8px"><div class="bar" role="img" aria-label="מגיעים ' + yesP + ', מתלבטים ' + maybeP + ' מתוך ' + base + '"><i style="width:' + pct(yesP) + '%;background:var(--yes)"></i><i style="width:' + pct(maybeP) + '%;background:#E3B23C"></i></div>' +
+      '<div class="legend"><span style="--c:var(--yes)">מגיעים ' + yesP + '</span><span style="--c:#E3B23C">מתלבטים ' + maybeP + '</span><span style="--c:var(--pend-bg)">שאר המוזמנים ' + Math.max(0, base - yesP - maybeP) + '</span><span style="--c:transparent">צד כלה ' + bySide('bride') + ' · צד חתן ' + bySide('groom') + (bySide('both') ? ' · משותף ' + bySide('both') : '') + '</span></div></div>';
   }
   function vFilters() {
     const grps = [...new Set(S.list.map((i) => i.grp).filter(Boolean))].sort();
@@ -314,7 +315,7 @@ a{color:var(--accent)}
     if (e.target.id === 'q') { S.q = e.target.value; render(); }
     if (e.target.id === 'tpl') { S.tpl[S.kind] = e.target.value; ls.set(S.kind, e.target.value); }
   });
-  app.addEventListener('change', (e) => { if (e.target.id === 'grp') { S.grp = e.target.value; render(); } });
+  app.addEventListener('change', (e) => { if (e.target.id === 'target') { ls.set('target', String(Math.max(0, parseInt(e.target.value, 10) || 0) || '')); render(); return; } if (e.target.id === 'grp') { S.grp = e.target.value; render(); } });
   app.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
