@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>סתיו ועדן · אישורי הגעה</title>
+<link rel="icon" href="assets/favicon.png?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+/* Layout: a working list for the couple. Summary first, then filters, then the guests; one guest at a time in send mode. */
+:root{--ink:#1E1B18;--ink-2:#3A3530;--muted:#6B635B;--ground:#FFF5EF;--card:#FFFFFF;--line:rgba(30,27,24,.10);--accent:#C2366E;--soft:#FBD6E5;--fill:#1E1B18;--error:#B42318;
+  --yes:#2E9E5B;--yes-bg:#DDF2E5;--no:#B42318;--no-bg:#F8DEDB;--maybe:#9A6A00;--maybe-bg:#FBEFC9;--pend-bg:#ECE6DF;--wa:#1F9D55;
+  --display:'Secular One','Rubik',Arial,sans-serif;--body:'Rubik',Arial,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+main{max-width:980px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-weight:400;font-size:34px;margin:0}
+h2{font-size:18px;margin:0}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.btn{height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--fill);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.wa{background:var(--wa)}
+.btn.sm{height:38px;padding:0 12px;font-size:14px;border-radius:11px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.input{height:46px;border-radius:12px;border:2px solid var(--line);padding:0 12px;background:#fff;min-width:0}
+textarea.input{height:auto;padding:10px 12px;width:100%;resize:vertical}
+.card{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-weight:400;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-2)}
+.stat small{font-size:13px;color:var(--muted)}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--pend-bg)}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;background:var(--c)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--fill);color:#fff;border-color:var(--fill)}
+.list{display:flex;flex-direction:column;gap:8px}
+.inv{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.inv .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inv .who{flex:1;min-width:160px;display:flex;flex-direction:column}
+.inv .who small{color:var(--muted);font-size:13px}
+.st{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.st.yes{background:var(--yes-bg);color:var(--yes)}.st.no{background:var(--no-bg);color:var(--no)}.st.maybe{background:var(--maybe-bg);color:var(--maybe)}.st.pending{background:var(--pend-bg);color:var(--ink-2)}
+.meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.edit{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.edit label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2);font-weight:500}
+.edit .full{grid-column:1/-1}
+.queue{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;border:2px solid var(--accent)}
+.queue .name{font-family:var(--display);font-size:32px;line-height:1.1}
+.msg{background:var(--ground);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:15px}
+.prog{height:8px;border-radius:99px;background:var(--pend-bg);overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.note{font-size:14px;color:var(--muted)}
+.err{color:var(--error);font-weight:500}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+details summary{cursor:pointer;font-weight:700}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main id="app"><p class="note">טוען...</p></main>
+<input type="file" id="file" class="vh" accept=".xlsx,.xls,.csv" aria-label="קובץ רשימת מוזמנים">
+<script src="config.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const CFG = window.WEDDING_CONFIG || {};
+  if (!CFG.supabaseUrl || !window.supabase) { app.innerHTML = '<h1>אישורי הגעה</h1><p class="err">אין חיבור כרגע. בדקו אינטרנט ורעננו.</p>'; return; }
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, storageKey: 'se-wedding-auth' } });
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const BASE = location.href.replace(/rsvp-admin\.html.*$/, '');
+  const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const SIDE = { bride: 'צד כלה', groom: 'צד חתן', both: 'משותף' };
+  const STATUS = { pending: 'לא ענו', yes: 'מגיעים', maybe: 'מתלבטים', no: 'לא מגיעים' };
+  const BUS = { tlv: 'תל אביב', hfa: 'חיפה' };
+  const DEF = {
+    invite: 'היי {שם}! 💍\nסתיו ועדן מתחתנים ביום שישי, 28.05.27, בערוגות בושם בחדרה.\nנשמח לדעת אם אתם מגיעים, זה לוקח 10 שניות:\n{לינק}',
+    remind: 'היי {שם}, תזכורת קטנה 😊\nעוד לא קיבלנו ממך אישור הגעה לחתונה של סתיו ועדן (28.05.27).\nאפשר לענות כאן:\n{לינק}'
+  };
+  const ls = { get(k, d) { try { const v = localStorage.getItem('rsvp_' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('rsvp_' + k, v); } catch (e) {} } };
+  const S = { login: false, err: '', list: [], side: 'all', grp: 'all', status: 'all', q: '', open: null, adding: false, kind: 'invite', tpl: { invite: ls.get('invite', DEF.invite), remind: ls.get('remind', DEF.remind) }, queue: null, qi: 0, importRows: null, busy: false };
+
+  const normPhone = (v) => { let d = String(v || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) d = '0' + d.slice(3); if (d.length === 9 && d[0] === '5') d = '0' + d; return d.length >= 9 && d.length <= 15 ? d : null; };
+  const intl = (p) => '972' + String(p).replace(/^0/, '');
+  const link = (i) => BASE + 'rsvp.html?c=' + i.code;
+  const first = (i) => String(i.name || '').trim().split(' ')[0];
+  const fill = (i) => S.tpl[S.kind].split('{שם}').join(first(i)).split('{לינק}').join(link(i));
+  const waUrl = (i) => 'https://wa.me/' + intl(i.phone) + '?text=' + encodeURIComponent(fill(i));
+  const smsUrl = (i) => 'sms:' + i.phone + (IOS ? '&' : '?') + 'body=' + encodeURIComponent(fill(i));
+  const when = (t) => t ? new Date(t).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' }) : '';
+  const sum = (arr, f) => arr.reduce((a, x) => a + (f(x) || 0), 0);
+
+  function filtered() {
+    const q = S.q.trim();
+    return S.list.filter((i) => (S.side === 'all' || i.side === S.side) && (S.grp === 'all' || (i.grp || '') === S.grp) &&
+      (S.status === 'all' || (S.status === 'unsent' ? !i.sent_at && i.status === 'pending' : i.status === S.status)) &&
+      (!q || String(i.name).indexOf(q) !== -1 || String(i.phone || '').indexOf(q.replace(/\D/g, '') || '~') !== -1));
+  }
+  async function session() { const { data } = await sb.auth.getSession(); if (data.session) return; const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; }
+  async function load() {
+    const { data, error } = await sb.from('invitees').select('*').order('created_at');
+    if (error) { S.err = 'לא הצלחנו לטעון את הרשימה. הרצתם את rsvp.sql ב-Supabase?'; }
+    S.list = data || []; render();
+  }
+
+  /* ---------- views ---------- */
+  function vLogin() {
+    return '<h1>אישורי הגעה</h1><p>הקוד שקבעתם ב-Supabase פותח את הניהול בטלפון או במחשב הזה.</p><form id="loginf" class="row"><label for="code" class="note" style="width:100%">קוד ניהול</label><input id="code" class="input" type="password" autocomplete="off" required><button class="btn">כניסה</button></form>' + (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '');
+  }
+  function vStats() {
+    const L = S.list, yes = L.filter((i) => i.status === 'yes'), maybe = L.filter((i) => i.status === 'maybe'), no = L.filter((i) => i.status === 'no'), pend = L.filter((i) => i.status === 'pending');
+    const invited = sum(L, (i) => i.invited), yesP = sum(yes, (i) => i.count), maybeP = sum(maybe, (i) => i.count || i.invited);
+    const pct = (n) => invited ? (n / invited * 100) : 0;
+    const bySide = (s) => sum(yes.filter((i) => i.side === s), (i) => i.count);
+    return '<div class="stats">' +
+      '<div class="stat"><b style="color:var(--yes)">' + yesP + '</b><span>מגיעים (אנשים)</span><small>מתוך ' + invited + ' מוזמנים</small></div>' +
+      '<div class="stat"><b style="color:var(--maybe)">' + maybeP + '</b><span>מתלבטים</span><small>' + maybe.length + ' הזמנות</small></div>' +
+      '<div class="stat"><b style="color:var(--no)">' + no.length + '</b><span>לא מגיעים</span><small>הזמנות</small></div>' +
+      '<div class="stat"><b>' + pend.length + '</b><span>עוד לא ענו</span><small>' + pend.filter((i) => !i.sent_at).length + ' עוד לא קיבלו הודעה</small></div>' +
+      '<div class="stat"><b>' + sum(yes.filter((i) => i.bus === 'tlv'), (i) => i.count) + ' · ' + sum(yes.filter((i) => i.bus === 'hfa'), (i) => i.count) + '</b><span>הסעות</span><small>תל אביב · חיפה</small></div></div>' +
+      '<div class="card" style="gap:8px"><div class="bar" role="img" aria-label="מגיעים ' + yesP + ', מתלבטים ' + maybeP + ' מתוך ' + invited + '"><i style="width:' + pct(yesP) + '%;background:var(--yes)"></i><i style="width:' + pct(maybeP) + '%;background:#E3B23C"></i></div>' +
+      '<div class="legend"><span style="--c:var(--yes)">מגיעים ' + yesP + '</span><span style="--c:#E3B23C">מתלבטים ' + maybeP + '</span><span style="--c:var(--pend-bg)">שאר המוזמנים ' + Math.max(0, invited - yesP - maybeP) + '</span><span style="--c:transparent">צד כלה ' + bySide('bride') + ' · צד חתן ' + bySide('groom') + (bySide('both') ? ' · משותף ' + bySide('both') : '') + '</span></div></div>';
+  }
+  function vFilters() {
+    const grps = [...new Set(S.list.map((i) => i.grp).filter(Boolean))].sort();
+    const chip = (key, val, label) => '<button class="chip' + (S[key] === val ? ' on' : '') + '" data-f="' + key + '" data-v="' + esc(val) + '" aria-pressed="' + (S[key] === val) + '">' + label + '</button>';
+    return '<div class="card"><div class="filters">' + chip('side', 'all', 'כל הצדדים') + chip('side', 'bride', 'צד כלה') + chip('side', 'groom', 'צד חתן') + chip('side', 'both', 'משותף') + '</div>' +
+      '<div class="filters">' + chip('status', 'all', 'כל הסטטוסים') + chip('status', 'unsent', 'עוד לא נשלח') + chip('status', 'pending', 'לא ענו') + chip('status', 'yes', 'מגיעים') + chip('status', 'maybe', 'מתלבטים') + chip('status', 'no', 'לא מגיעים') + '</div>' +
+      (grps.length ? '<div class="filters"><label for="grp" class="note">קבוצה</label><select id="grp" class="input" style="height:38px"><option value="all">כל הקבוצות</option>' + grps.map((g) => '<option' + (S.grp === g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' : '') +
+      '<input id="q" class="input" type="search" placeholder="חיפוש לפי שם או טלפון" value="' + esc(S.q) + '" aria-label="חיפוש מוזמן"></div>';
+  }
+  function vSend(rows) {
+    const withPhone = rows.filter((i) => i.phone);
+    return '<div class="card"><div class="row between"><h2>שליחה</h2><div class="filters">' +
+      '<button class="chip' + (S.kind === 'invite' ? ' on' : '') + '" data-kind="invite">הזמנה</button><button class="chip' + (S.kind === 'remind' ? ' on' : '') + '" data-kind="remind">תזכורת</button></div></div>' +
+      '<details><summary>עריכת נוסח ה' + (S.kind === 'invite' ? 'הזמנה' : 'תזכורת') + '</summary><p class="note">{שם} יוחלף בשם הפרטי, {לינק} בלינק האישי.</p><textarea id="tpl" class="input" rows="5">' + esc(S.tpl[S.kind]) + '</textarea><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="resetTpl">חזרה לנוסח המקורי</button></div></details>' +
+      '<div class="row"><button class="btn" data-act="startQueue"' + (withPhone.length ? '' : ' aria-disabled="true"') + '>שליחה ברצף ל-' + withPhone.length + ' מהרשימה המסוננת</button><span class="note">אחד-אחד: לוחצים שליחה, חוזרים, והבא כבר מוכן.</span></div></div>';
+  }
+  function vQueue() {
+    const ids = S.queue, i = S.list.find((x) => x.id === ids[S.qi]);
+    if (!i) return '<div class="queue"><h2>סיימת! 🎉</h2><p>עברת על כל ' + ids.length + ' המוזמנים ברשימה.</p><button class="btn" data-act="endQueue">חזרה לרשימה</button></div>';
+    const sentTag = S.kind === 'invite' ? i.sent_at : i.reminded_at;
+    return '<div class="queue"><div class="row between"><span class="note">' + (S.qi + 1) + ' מתוך ' + ids.length + ' · ' + (S.kind === 'invite' ? 'הזמנה' : 'תזכורת') + '</span><button class="btn ghost sm" data-act="endQueue">יציאה</button></div>' +
+      '<div class="prog"><i style="width:' + ((S.qi) / ids.length * 100) + '%"></i></div>' +
+      '<div class="name">' + esc(i.name) + '</div><div class="note">' + esc(i.phone) + ' · ' + (SIDE[i.side] || '') + (i.grp ? ' · ' + esc(i.grp) : '') + ' · <span class="st ' + i.status + '">' + STATUS[i.status] + '</span>' + (sentTag ? ' · כבר נשלח ב-' + when(sentTag) : '') + '</div>' +
+      '<div class="msg">' + esc(fill(i)) + '</div>' +
+      '<div class="row">' + (i.no_whatsapp ? '' : '<a class="btn wa" href="' + esc(waUrl(i)) + '" target="_blank" rel="noopener" data-sent="' + i.id + '">שליחה בוואטסאפ</a>') + '<a class="btn' + (i.no_whatsapp ? '' : ' ghost') + '" href="' + esc(smsUrl(i)) + '" data-sent="' + i.id + '">שליחה ב-SMS</a><button class="btn ghost" data-act="qPrev"' + (S.qi ? '' : ' aria-disabled="true"') + '>הקודם</button><button class="btn ghost" data-act="qNext">דילוג</button></div></div>';
+  }
+  function vInv(i) {
+    const open = S.open === i.id;
+    return '<div class="inv"><div class="top"><div class="who"><b>' + esc(i.name) + '</b><small>' + esc(i.phone || 'בלי טלפון') + ' · ' + (SIDE[i.side] || 'בלי צד') + (i.grp ? ' · ' + esc(i.grp) : '') + ' · הוזמנו ' + i.invited + (i.no_whatsapp ? ' · בלי וואטסאפ' : '') + '</small></div>' +
+      '<span class="st ' + i.status + '">' + STATUS[i.status] + (i.status === 'yes' || i.status === 'maybe' ? ' · ' + (i.count || i.invited) : '') + '</span>' +
+      (i.bus ? '<span class="meta">🚌 ' + BUS[i.bus] + '</span>' : '') +
+      '<span class="meta">' + (i.answered_at ? 'ענו ' + when(i.answered_at) : i.sent_at ? 'נשלח ' + when(i.sent_at) + (i.reminded_at ? ' · תזכורת ' + when(i.reminded_at) : '') : 'לא נשלח') + (i.manual ? ' · הוזן ידנית' : '') + '</span>' +
+      (i.phone && !i.no_whatsapp ? '<a class="btn wa sm" href="' + esc(waUrl(i)) + '" target="_blank" rel="noopener" data-sent="' + i.id + '">וואטסאפ</a>' : '') +
+      (i.phone ? '<a class="btn ghost sm" href="' + esc(smsUrl(i)) + '" data-sent="' + i.id + '">SMS</a>' : '') +
+      '<button class="btn ghost sm" data-act="toggle" data-id="' + i.id + '" aria-expanded="' + open + '">' + (open ? 'סגירה' : 'עריכה') + '</button></div>' +
+      (open ? vEdit(i) : '') + (i.note && !open ? '<div class="note">📝 ' + esc(i.note) + '</div>' : '') + '</div>';
+  }
+  function vEdit(i) {
+    const opt = (o, v) => Object.keys(o).map((k) => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + o[k] + '</option>').join('');
+    return '<form class="edit" data-edit="' + i.id + '">' +
+      '<label>שם<input class="input" name="name" value="' + esc(i.name) + '" required maxlength="80"></label>' +
+      '<label>טלפון<input class="input" name="phone" value="' + esc(i.phone || '') + '" inputmode="numeric" dir="ltr"></label>' +
+      '<label>צד<select class="input" name="side"><option value="">—</option>' + opt(SIDE, i.side) + '</select></label>' +
+      '<label>קבוצה<input class="input" name="grp" value="' + esc(i.grp || '') + '" maxlength="40"></label>' +
+      '<label>כמה הוזמנו<input class="input" name="invited" type="number" min="1" max="20" value="' + i.invited + '"></label>' +
+      '<label>סטטוס<select class="input" name="status">' + opt(STATUS, i.status) + '</select></label>' +
+      '<label>כמה מגיעים<input class="input" name="count" type="number" min="0" max="20" value="' + (i.count == null ? '' : i.count) + '"></label>' +
+      '<label>הסעה<select class="input" name="bus"><option value="">בלי</option>' + opt(BUS, i.bus) + '</select></label>' +
+      '<label class="full">הערה<input class="input" name="note" value="' + esc(i.note || '') + '" maxlength="300" placeholder="למשל: סבתא, צריכה כיסא ליד היציאה"></label>' +
+      '<label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="no_whatsapp"' + (i.no_whatsapp ? ' checked' : '') + '> אין וואטסאפ (רק SMS)</label>' +
+      '<div class="row full"><button class="btn">שמירה</button><button type="button" class="btn ghost" data-act="copyLink" data-id="' + i.id + '">העתקת הלינק האישי</button><button type="button" class="btn ghost" data-act="del" data-id="' + i.id + '" style="color:var(--error)">מחיקה</button></div></form>';
+  }
+  function vAdd() {
+    if (!S.adding) return '';
+    return '<form class="card edit" id="addf" style="border-top:0"><h2 class="full">מוזמן חדש</h2>' +
+      '<label>שם<input class="input" name="name" required maxlength="80"></label><label>טלפון<input class="input" name="phone" inputmode="numeric" dir="ltr" placeholder="050-0000000"></label>' +
+      '<label>צד<select class="input" name="side"><option value="bride">צד כלה</option><option value="groom">צד חתן</option><option value="both">משותף</option></select></label>' +
+      '<label>קבוצה<input class="input" name="grp" maxlength="40" placeholder="משפחה, צבא, עבודה..."></label><label>כמה הוזמנו<input class="input" name="invited" type="number" min="1" max="20" value="2"></label>' +
+      '<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="no_whatsapp"> אין וואטסאפ</label>' +
+      '<div class="row full"><button class="btn">הוספה</button><button type="button" class="btn ghost" data-act="cancelAdd">ביטול</button></div></form>';
+  }
+  function vImport() {
+    if (!S.importRows) return '';
+    const r = S.importRows;
+    return '<div class="card"><h2>ייבוא מהקובץ</h2><p>מצאנו <b>' + r.rows.length + '</b> מוזמנים.' + (r.dup ? ' ' + r.dup + ' כבר ברשימה (לפי טלפון) ויידלגו.' : '') + (r.bad ? ' ' + r.bad + ' שורות בלי שם יידלגו.' : '') + '</p>' +
+      '<p class="note">עמודות שזוהו: ' + esc(r.found.join(', ') || 'שום עמודה. בדקו שבשורה הראשונה יש כותרות כמו "שם" ו"טלפון".') + '</p>' +
+      (r.rows.length ? '<div class="msg" style="max-height:160px;overflow:auto">' + r.rows.slice(0, 8).map((x) => esc(x.name) + ' · ' + esc(x.phone || 'בלי טלפון') + ' · ' + (SIDE[x.side] || '—') + (x.grp ? ' · ' + esc(x.grp) : '') + ' · ' + x.invited).join('\n') + (r.rows.length > 8 ? '\n...' : '') + '</div>' : '') +
+      '<div class="row"><button class="btn" data-act="doImport"' + (r.rows.length && !S.busy ? '' : ' aria-disabled="true"') + '>' + (S.busy ? 'מייבאים...' : 'לייבא ' + r.rows.length + ' מוזמנים') + '</button><button class="btn ghost" data-act="cancelImport">ביטול</button></div></div>';
+  }
+  function render() {
+    if (S.login) { app.innerHTML = vLogin(); return; }
+    const rows = filtered();
+    const a = document.activeElement, fid = a && a.id;
+    app.innerHTML = '<div class="row between"><h1>אישורי הגעה</h1><div class="row"><a class="btn ghost" href="admin.html">ניהול האפליקציה</a><button class="btn ghost" data-act="refresh">רענון</button></div></div>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      (S.queue ? vQueue() : vStats() +
+        '<div class="row"><button class="btn" data-act="add">+ מוזמן חדש</button><button class="btn ghost" data-act="pickFile">ייבוא מאקסל</button><a class="btn ghost" href="assets/invitees-template.xlsx" download>תבנית אקסל ריקה</a><button class="btn ghost" data-act="export"' + (S.list.length ? '' : ' aria-disabled="true"') + '>הורדה לאקסל</button></div>' +
+        vImport() + vAdd() + vFilters() + vSend(rows) +
+        '<div class="row between"><h2>' + rows.length + ' מוזמנים</h2></div>' +
+        (S.list.length ? '<div class="list">' + rows.map(vInv).join('') + '</div>' : '<div class="card"><h2>הרשימה ריקה</h2><p>מורידים את התבנית, ממלאים, ומייבאים. או מוסיפים מוזמנים אחד-אחד.</p></div>'));
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
+  }
+
+  /* ---------- import / export ---------- */
+  const COLS = [
+    ['name', /^(שם|שם מלא|name|שם המוזמן)/i], ['phone', /(טלפון|נייד|פלאפון|phone|mobile)/i], ['side', /(צד|side)/i],
+    ['grp', /(קבוצה|קשר|group|מאיפה)/i], ['invited', /(כמות|מוזמנים|כמה|מספר אנשים|invited)/i], ['no_whatsapp', /(וואטסאפ|ווצאפ|ווטסאפ|whatsapp)/i]
+  ];
+  function parseSheet(rowsArr) {
+    const head = (rowsArr[0] || []).map((h) => String(h || '').trim());
+    const idx = {}, found = [];
+    COLS.forEach(([k, re]) => { const i = head.findIndex((h) => re.test(h)); if (i !== -1) { idx[k] = i; found.push(head[i]); } });
+    const have = new Set(S.list.map((i) => i.phone).filter(Boolean));
+    let dup = 0, bad = 0; const rows = [];
+    rowsArr.slice(1).forEach((r) => {
+      const v = (k) => idx[k] == null ? '' : String(r[idx[k]] == null ? '' : r[idx[k]]).trim();
+      const name = v('name'); if (!name) { if (r.some((c) => String(c || '').trim())) bad++; return; }
+      const phone = normPhone(v('phone'));
+      if (phone && have.has(phone)) { dup++; return; }
+      if (phone) have.add(phone);
+      const s = v('side'); const side = /כלה|bride/i.test(s) ? 'bride' : /חתן|groom/i.test(s) ? 'groom' : /שני|משות|both/i.test(s) ? 'both' : null;
+      const nw = v('no_whatsapp'); const no_whatsapp = /אין|לא|no|false|0/i.test(nw) && !/^כן|yes|true|1$/i.test(nw);
+      rows.push({ name: name.slice(0, 80), phone, side, grp: v('grp').slice(0, 40) || null, invited: Math.min(20, Math.max(1, parseInt(v('invited'), 10) || 1)), no_whatsapp });
+    });
+    return { rows, dup, bad, found };
+  }
+  document.getElementById('file').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); const ws = wb.Sheets[wb.SheetNames[0]]; S.importRows = parseSheet(XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' })); }
+    catch (err) { S.importRows = null; S.err = 'את הקובץ הזה לא הצלחנו לקרוא. נסו לשמור אותו כ-xlsx.'; }
+    render();
+  });
+  function exportXlsx() {
+    const L = S.list.slice().sort((a, b) => String(a.side).localeCompare(String(b.side)) || String(a.grp || '').localeCompare(String(b.grp || '')) || String(a.name).localeCompare(String(b.name)));
+    const main = [['שם', 'טלפון', 'צד', 'קבוצה', 'הוזמנו', 'סטטוס', 'מגיעים', 'הסעה', 'הערה', 'הוזן ידנית', 'נשלחה הזמנה', 'נשלחה תזכורת', 'ענו', 'לינק אישי']].concat(
+      L.map((i) => [i.name, i.phone || '', SIDE[i.side] || '', i.grp || '', i.invited, STATUS[i.status], i.status === 'no' ? 0 : (i.count || ''), i.bus ? BUS[i.bus] : '', i.note || '', i.manual ? 'כן' : '', when(i.sent_at), when(i.reminded_at), when(i.answered_at), link(i)]));
+    const yes = L.filter((i) => i.status === 'yes');
+    const summary = [['', 'הזמנות', 'אנשים'], ['הוזמנו', L.length, sum(L, (i) => i.invited)], ['מגיעים', yes.length, sum(yes, (i) => i.count)], ['מתלבטים', L.filter((i) => i.status === 'maybe').length, sum(L.filter((i) => i.status === 'maybe'), (i) => i.count || i.invited)], ['לא מגיעים', L.filter((i) => i.status === 'no').length, ''], ['לא ענו', L.filter((i) => i.status === 'pending').length, sum(L.filter((i) => i.status === 'pending'), (i) => i.invited)], [], ['מגיעים לפי צד', '', '']]
+      .concat(Object.keys(SIDE).map((s) => [SIDE[s], yes.filter((i) => i.side === s).length, sum(yes.filter((i) => i.side === s), (i) => i.count)]))
+      .concat([[], ['מגיעים לפי קבוצה', '', '']]).concat([...new Set(L.map((i) => i.grp || 'בלי קבוצה'))].sort().map((g) => [g, yes.filter((i) => (i.grp || 'בלי קבוצה') === g).length, sum(yes.filter((i) => (i.grp || 'בלי קבוצה') === g), (i) => i.count)]));
+    const bus = [['תחנה', 'שם', 'טלפון', 'אנשים']];
+    Object.keys(BUS).forEach((b) => { const r = yes.filter((i) => i.bus === b); r.forEach((i) => bus.push([BUS[b], i.name, i.phone || '', i.count])); bus.push([BUS[b] + ' · סה״כ', '', '', sum(r, (i) => i.count)]); bus.push([]); });
+    const wb = XLSX.utils.book_new();
+    const add = (rows, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map((w) => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add(main, 'מוזמנים', [22, 14, 10, 14, 8, 12, 8, 10, 30, 10, 12, 12, 10, 48]);
+    add(summary, 'סיכום', [20, 10, 10]);
+    add(bus, 'הסעות', [16, 22, 14, 8]);
+    wb.Workbook = { Views: [{ RTL: true }] };
+    XLSX.writeFile(wb, 'אישורי הגעה - סתיו ועדן ' + new Date().toLocaleDateString('he-IL').replace(/\./g, '-') + '.xlsx');
+  }
+
+  /* ---------- events ---------- */
+  async function markSent(id) {
+    const i = S.list.find((x) => x.id === id); if (!i) return;
+    const field = S.kind === 'invite' ? 'sent_at' : 'reminded_at', now = new Date().toISOString();
+    i[field] = now;
+    await sb.from('invitees').update({ [field]: now }).eq('id', id);
+  }
+  const ACT = {
+    refresh() { load(); },
+    add() { S.adding = true; render(); },
+    cancelAdd() { S.adding = false; render(); },
+    pickFile() { document.getElementById('file').click(); },
+    cancelImport() { S.importRows = null; render(); },
+    async doImport() {
+      const rows = S.importRows.rows; S.busy = true; render();
+      for (let k = 0; k < rows.length; k += 200) {
+        const { error } = await sb.from('invitees').insert(rows.slice(k, k + 200));
+        if (error) { S.busy = false; S.err = 'הייבוא נעצר: ' + error.message; return load(); }
+      }
+      S.busy = false; S.importRows = null; S.err = ''; load();
+    },
+    export() { exportXlsx(); },
+    toggle(el) { S.open = S.open === el.dataset.id ? null : el.dataset.id; render(); },
+    async del(el) {
+      if (!window.confirm('למחוק את המוזמן מהרשימה?')) return;
+      await sb.from('invitees').delete().eq('id', el.dataset.id);
+      S.list = S.list.filter((x) => x.id !== el.dataset.id); S.open = null; render();
+    },
+    async copyLink(el) {
+      const i = S.list.find((x) => x.id === el.dataset.id);
+      try { await navigator.clipboard.writeText(link(i)); el.textContent = 'הועתק ✓'; } catch (e) { window.prompt('הלינק האישי:', link(i)); }
+    },
+    resetTpl() { S.tpl[S.kind] = DEF[S.kind]; ls.set(S.kind, DEF[S.kind]); render(); },
+    startQueue() { S.queue = filtered().filter((i) => i.phone).map((i) => i.id); S.qi = 0; render(); window.scrollTo(0, 0); },
+    endQueue() { S.queue = null; render(); },
+    qNext() { S.qi++; render(); },
+    qPrev() { S.qi = Math.max(0, S.qi - 1); render(); }
+  };
+  app.addEventListener('click', (e) => {
+    const sent = e.target.closest('[data-sent]');
+    if (sent) { markSent(sent.dataset.sent); if (S.queue) setTimeout(() => { S.qi++; render(); }, 400); else setTimeout(render, 400); return; }
+    const f = e.target.closest('[data-f]'); if (f) { S[f.dataset.f] = f.dataset.v; return render(); }
+    const k = e.target.closest('[data-kind]'); if (k) { S.kind = k.dataset.kind; return render(); }
+    const a = e.target.closest('[data-act]'); if (!a || a.getAttribute('aria-disabled') === 'true') return;
+    const fn = ACT[a.dataset.act]; if (fn) { e.preventDefault(); fn(a); }
+  });
+  app.addEventListener('input', (e) => {
+    if (e.target.id === 'q') { S.q = e.target.value; render(); }
+    if (e.target.id === 'tpl') { S.tpl[S.kind] = e.target.value; ls.set(S.kind, e.target.value); }
+  });
+  app.addEventListener('change', (e) => { if (e.target.id === 'grp') { S.grp = e.target.value; render(); } });
+  app.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    if (form.id === 'loginf') {
+      S.err = '';
+      try { await session(); const { data } = await sb.rpc('become_admin', { p_code: document.getElementById('code').value }); if (!data) { S.err = 'הקוד לא נכון.'; return render(); } S.login = false; return load(); }
+      catch (err) { S.err = 'לא הצלחנו להתחבר. נסו שוב.'; return render(); }
+    }
+    const fd = new FormData(form);
+    const v = { name: String(fd.get('name') || '').trim(), phone: normPhone(fd.get('phone')), side: fd.get('side') || null, grp: String(fd.get('grp') || '').trim() || null, invited: Math.min(20, Math.max(1, parseInt(fd.get('invited'), 10) || 1)), no_whatsapp: !!fd.get('no_whatsapp') };
+    if (!v.name) return;
+    if (form.id === 'addf') {
+      const { data, error } = await sb.from('invitees').insert(v).select().single();
+      if (error) { S.err = 'לא נוסף: ' + error.message; return render(); }
+      S.list.push(data); S.adding = false; S.err = ''; return render();
+    }
+    const id = form.dataset.edit, cur = S.list.find((x) => x.id === id);
+    v.status = fd.get('status'); v.bus = fd.get('bus') || null; v.note = String(fd.get('note') || '').trim() || null;
+    const c = String(fd.get('count') || '').trim(); v.count = v.status === 'no' ? 0 : (c === '' ? null : Math.min(20, Math.max(0, parseInt(c, 10) || 0)));
+    if (v.status === 'yes' && v.count == null) v.count = v.invited;
+    if (v.status !== cur.status || v.count !== cur.count || v.bus !== cur.bus) { v.manual = true; if (v.status !== 'pending') v.answered_at = cur.answered_at || new Date().toISOString(); }
+    const { data, error } = await sb.from('invitees').update(v).eq('id', id).select().single();
+    if (error) { S.err = 'לא נשמר: ' + error.message; return render(); }
+    Object.assign(cur, data); S.open = null; S.err = ''; render();
+  });
+  (async () => {
+    try { const { data } = await sb.auth.getSession(); if (data.session) { const a = await sb.rpc('is_admin'); if (a.data) return load(); } } catch (e) {}
+    S.login = true; render();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -114,7 +114,7 @@ a{color:var(--accent)}
   function render() {
     if (S.tab === 'login') { app.innerHTML = vLogin(); return; }
     const photos = S.posts.filter((p) => p.photo_path).length, voice = S.posts.filter((p) => p.audio_path).length, priv = S.posts.filter((p) => p.priv).length;
-    app.innerHTML = '<div class="row" style="justify-content:space-between"><h1>ניהול החתונה</h1><div class="row"><button class="btn ghost" id="refresh">רענון</button><a class="btn ghost" style="display:flex;align-items:center;text-decoration:none" href="qr.html">ברקודים לשולחנות</a></div></div>' +
+    app.innerHTML = '<div class="row" style="justify-content:space-between"><h1>ניהול החתונה</h1><div class="row"><button class="btn ghost" id="refresh">רענון</button><a class="btn ghost" style="display:flex;align-items:center;text-decoration:none" href="rsvp-admin.html">אישורי הגעה</a><a class="btn ghost" style="display:flex;align-items:center;text-decoration:none" href="qr.html">ברקודים לשולחנות</a></div></div>' +
       '<div class="stats"><div class="stat"><b>' + S.guests.length + '</b><span>אורחים נרשמו</span></div><div class="stat"><b>' + S.posts.length + '</b><span>ברכות</span></div><div class="stat"><b>' + photos + '</b><span>תמונות</span></div><div class="stat"><b>' + voice + '</b><span>הקלטות</span></div><div class="stat"><b>' + priv + '</b><span>רק לכם</span></div></div>' +
       '<div class="tabs">' + [['posts', 'ברכות'], ['guests', 'אורחים'], ['ann', 'הודעה לכולם'], ['sched', 'לו״ז']].map((x) => '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
       (S.tab === 'posts' ? vPosts() : S.tab === 'guests' ? vGuests() : S.tab === 'ann' ? vAnn() : vSched());

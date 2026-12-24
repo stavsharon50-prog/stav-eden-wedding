@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDE6DC">
+<meta property="og:title" content="סתיו ועדן מתחתנים! 💍">
+<meta property="og:description" content="יום שישי 28.05.27 · ערוגות בושם, חדרה. אישור הגעה בלחיצה אחת">
+<meta property="og:image" content="assets/couple.jpg">
+<title>סתיו ועדן · אישור הגעה</title>
+<link rel="icon" href="assets/favicon.png?v=3">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+:root{
+  --ink:#1E1B18;--ink-2:#3A3530;--muted:#6B635B;--ground:#FFF5EF;--card:rgba(255,255,255,.78);--card-solid:#FFFFFF;--line:rgba(30,27,24,.10);
+  --accent:#C2366E;--soft:#FBD6E5;--fill:#1E1B18;--disabled:#E6DED3;--error:#B42318;
+  --display:'Secular One','Rubik','Arial Hebrew',Arial,sans-serif;--body:'Rubik','Arial Hebrew',Arial,system-ui,sans-serif;color-scheme:light
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(120% 70% at 100% 0%,#FFD6C2 0%,rgba(255,214,194,0) 60%),radial-gradient(90% 60% at 0% 38%,#FBCFE4 0%,rgba(251,207,228,0) 60%),radial-gradient(110% 60% at 50% 100%,#DCDDFF 0%,rgba(220,221,255,0) 65%),var(--ground);background-attachment:fixed}
+button,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:440px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .date{font-size:15px;color:var(--ink-2);font-weight:500}
+.top img{width:36px;height:32px;object-fit:contain}
+.hero{display:flex;align-items:center;gap:16px}
+.hero .ph{width:92px;height:92px;border-radius:50%;overflow:hidden;border:4px solid var(--soft);flex-shrink:0}
+.hero .ph img{width:100%;height:100%;object-fit:cover;display:block}
+h1{margin:0;font-family:var(--display);font-weight:400;font-size:38px;line-height:1.05;text-wrap:balance}
+.sub{margin:0;color:var(--ink-2);font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.lbl{font-size:15px;font-weight:700}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{text-align:right;padding:16px 18px;border-radius:18px;border:2px solid var(--line);background:var(--card-solid);display:flex;flex-direction:column;gap:2px;width:100%}
+.choice b{font-size:20px}
+.choice small{font-size:14px;opacity:.85}
+.on{background:var(--fill)!important;color:#fff!important;border-color:transparent!important}
+.counter{display:flex;align-items:center;gap:16px;background:var(--card-solid);border:2px solid var(--line);border-radius:14px;padding:8px}
+.counter button{width:48px;height:48px;border-radius:12px;border:0;background:rgba(30,27,24,.06);font-size:24px}
+.counter div{flex:1;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card-solid);font-size:15px;font-weight:500}
+.input{width:100%;border-radius:14px;border:2px solid var(--line);background:var(--card-solid);padding:12px 14px;font-size:17px}
+.input.ltr{direction:ltr;text-align:right}
+textarea.input{resize:none}
+.btn{height:58px;border:0;border-radius:18px;background:var(--fill);color:#fff;font-size:19px;font-weight:700;width:100%}
+.btn[aria-disabled="true"]{background:var(--disabled);color:var(--muted);cursor:not-allowed}
+.btn2{height:50px;border-radius:16px;border:2px solid var(--ink);background:var(--card-solid);font-size:16px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.textbtn{border:0;background:transparent;color:var(--ink-2);font-size:15px;text-decoration:underline;height:44px}
+.hint{font-size:13px;color:var(--muted)}
+.alert{border:2px solid var(--error);background:var(--card-solid);border-radius:16px;padding:14px;color:var(--error);font-weight:500}
+.done{align-items:center;text-align:center}
+.done .big{font-size:64px;line-height:1}
+.sum{display:flex;flex-direction:column;gap:6px;width:100%;text-align:right;font-size:16px}
+.sum div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.sum div:last-child{border-bottom:0}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti{position:absolute;top:0;display:block;animation:fall var(--dur) cubic-bezier(.25,.6,.4,1) var(--delay) forwards}
+@keyframes fall{0%{transform:translate3d(0,-40px,0) rotate(0)}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot));opacity:0}}
+@media (prefers-reduced-motion: reduce){.confetti{display:none}}
+</style>
+</head>
+<body>
+<main id="app"><p class="sub">רגע...</p></main>
+<div id="fx" aria-hidden="true"></div>
+<script src="config.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const CFG = window.WEDDING_CONFIG || {};
+  const sb = (CFG.supabaseUrl && window.supabase) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: false } }) : null;
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  const WAZE = 'https://waze.com/ul?q=%D7%A2%D7%A8%D7%95%D7%92%D7%95%D7%AA%20%D7%91%D7%95%D7%A9%D7%9D%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes';
+  const BUS = { '': 'לא צריך, מגיע/ה לבד', tlv: 'תל אביב, כיכר רבין · 11:00', hfa: 'חיפה, כרמל צרפתי · 11:15' };
+  const S = { code: new URLSearchParams(location.search).get('c') || '', inv: null, status: '', count: 1, bus: '', note: '', phone: '', err: '', busy: false, done: false };
+
+  const top = '<div class="top"><div class="date">יום שישי · 28.05.27 · 12:00</div><img src="assets/logo.png" alt="הלוגו של סתיו ועדן"></div>';
+  const first = () => String((S.inv && S.inv.name) || '').trim().split(' ')[0];
+
+  function vFind() {
+    return top + '<div class="hero"><div class="ph"><img src="assets/couple.jpg" alt="סתיו ועדן"></div><h1>סתיו ועדן<br>מתחתנים!</h1></div>' +
+      '<div class="card"><label class="lbl" for="ph">מה הטלפון שאיתו הוזמנתם?</label><input id="ph" class="input ltr" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" value="' + esc(S.phone) + '">' +
+      (S.err ? '<div class="alert" role="alert">' + esc(S.err) + '</div>' : '') +
+      '<button class="btn" data-act="find" aria-disabled="' + (digits(S.phone).length < 9 || S.busy) + '">' + (S.busy ? 'מחפשים...' : 'למצוא את ההזמנה שלי') + '</button></div>';
+  }
+  function vForm() {
+    const yes = S.status === 'yes' || S.status === 'maybe';
+    const ok = !!S.status && !S.busy;
+    const max = Math.max(S.inv.invited || 1, 1);
+    return top + '<div class="hero"><div class="ph"><img src="assets/couple.jpg" alt="סתיו ועדן"></div><div><h1>היי ' + esc(first()) + ' 💌</h1><p class="sub">סתיו ועדן מתחתנים! ערוגות בושם, חדרה.</p></div></div>' +
+      '<div class="card"><div class="lbl">נו, באים או מה?</div><div class="choices">' +
+        [['yes', 'מגיע/ה! 🎉', 'שאני אפספס???'], ['maybe', 'מתלבט/ת 🤔', 'נעדכן קרוב יותר'], ['no', 'לא מגיע/ה 😢', 'אבל אשלח ברכה מרגשת']].map((o) => '<button class="choice' + (S.status === o[0] ? ' on' : '') + '" data-act="status" data-arg="' + o[0] + '" aria-pressed="' + (S.status === o[0]) + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>').join('') + '</div></div>' +
+      (yes ? '<div class="card"><div class="lbl">כמה תהיו?</div><div class="counter"><button data-act="dec" aria-label="פחות">−</button><div>' + (S.count === 1 ? 'רק אני' : S.count + ' אנשים') + '</div><button data-act="inc" aria-label="יותר"' + (S.count >= max ? ' aria-disabled="true" style="opacity:.4"' : '') + '>+</button></div>' + (max > 1 ? '<div class="hint">ההזמנה היא ל-' + max + ' אנשים</div>' : '') + '</div>' +
+        '<div class="card"><div class="lbl">צריך/ה הסעה? 🚌</div><div class="chips">' + Object.keys(BUS).map((k) => '<button class="chip' + (S.bus === k ? ' on' : '') + '" data-act="bus" data-arg="' + k + '" aria-pressed="' + (S.bus === k) + '">' + BUS[k] + '</button>').join('') + '</div></div>' : '') +
+      (S.status ? '<div class="card"><label class="lbl" for="note">משהו שכדאי שנדע? (לא חובה)</label><textarea id="note" class="input" rows="2" maxlength="300" placeholder="צמחוני, כיסא תינוק, אלרגיה...">' + esc(S.note) + '</textarea></div>' : '') +
+      (S.err ? '<div class="alert" role="alert">' + esc(S.err) + '</div>' : '') +
+      '<button class="btn" data-act="send" aria-disabled="' + !ok + '">' + (S.busy ? 'שולחים...' : 'לשלוח תשובה') + '</button>';
+  }
+  function vDone() {
+    const yes = S.status !== 'no';
+    const ics = 'data:text/calendar;charset=utf-8,' + encodeURIComponent('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//stav-eden//he\r\nBEGIN:VEVENT\r\nUID:stav-eden-20270528\r\nDTSTAMP:20261224T000000Z\r\nDTSTART:20270528T090000Z\r\nDTEND:20270528T150000Z\r\nSUMMARY:החתונה של סתיו ועדן 💍\r\nLOCATION:ערוגות בושם, חדרה\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n');
+    return top + '<div class="card done"><div class="big">' + (S.status === 'yes' ? '🎉' : S.status === 'maybe' ? '🤞' : '🥲') + '</div>' +
+      '<h1 style="font-size:32px">' + (S.status === 'yes' ? 'יש! נתראה בחתונה' : S.status === 'maybe' ? 'קיבלנו. תעדכנו אותנו?' : 'חבל! נתגעגע') + '</h1>' +
+      '<div class="sum"><div><span>תשובה</span><b>' + { yes: 'מגיע/ה', maybe: 'מתלבט/ת', no: 'לא מגיע/ה' }[S.status] + '</b></div>' + (yes ? '<div><span>כמה</span><b>' + S.count + '</b></div><div><span>הסעה</span><b>' + (S.bus ? BUS[S.bus] : 'לא צריך') + '</b></div>' : '') + '</div>' +
+      (yes ? '<a class="btn2" href="' + ics + '" download="stav-eden-wedding.ics">📅 להוסיף ליומן</a><a class="btn2" href="' + WAZE + '" target="_blank" rel="noopener">🧭 ניווט בוויז לערוגות בושם</a>' : '') +
+      '<p class="sub">אפשר לשנות את התשובה בכל זמן מאותו לינק.' + (yes ? ' ביום החתונה מחכה לכם ברקוד על השולחן 😉' : '') + '</p>' +
+      '<button class="textbtn" data-act="edit">לשנות תשובה</button></div>';
+  }
+  function render() {
+    if (!sb) { app.innerHTML = top + '<div class="alert">אין חיבור כרגע. בדקו שיש אינטרנט ורעננו.</div>'; return; }
+    if (S.inv === false) { app.innerHTML = top + '<div class="card"><h1 style="font-size:30px">הלינק הזה לא מוכר לנו</h1><p class="sub">אולי הוא נקטע בהעתקה? אפשר למצוא את ההזמנה לפי הטלפון.</p><button class="btn" data-act="toFind">חיפוש לפי טלפון</button></div>'; return; }
+    const f = document.activeElement && document.activeElement.id;
+    app.innerHTML = !S.inv ? vFind() : S.done ? vDone() : vForm();
+    if (f) { const el = document.getElementById(f); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
+  }
+  function confetti() {
+    const colors = ['#E0569B', '#1E1B18', '#F5C928', '#7CCFEF']; let h = '';
+    for (let i = 0; i < 48; i++) { const w = 6 + (i * 7) % 7; h += '<span class="confetti" style="left:' + ((i * 37 + 11) % 100) + '%;width:' + w + 'px;height:' + (i % 3 ? w * 1.8 : w) + 'px;background:' + colors[i % 4] + ';border-radius:' + (i % 4 ? '2px' : '50%') + ';--dx:' + (((i * 29) % 120) - 60) + 'px;--rot:' + (360 + (i * 47) % 540) + 'deg;--dur:' + (1.6 + ((i * 13) % 10) / 10) + 's;--delay:' + ((i * 17) % 40) / 100 + 's"></span>'; }
+    const fx = document.getElementById('fx'); fx.innerHTML = h; setTimeout(() => { fx.innerHTML = ''; }, 3200);
+  }
+  async function load(code) {
+    const { data, error } = await sb.rpc('rsvp_get', { p_code: code });
+    if (error) { S.err = 'לא הצלחנו לטעון את ההזמנה. נסו שוב עוד רגע.'; S.inv = null; return render(); }
+    if (!data) { S.inv = false; return render(); }
+    S.code = code; S.inv = data;
+    if (data.status && data.status !== 'pending') { S.status = data.status; S.count = data.count || 1; S.bus = data.bus || ''; S.note = data.note || ''; S.done = true; }
+    else S.count = 1;
+    try { history.replaceState(null, '', '?c=' + encodeURIComponent(code)); } catch (e) {}
+    render();
+  }
+  const ACT = {
+    async find() {
+      const p = digits(S.phone); if (p.length < 9 || S.busy) return;
+      S.busy = true; S.err = ''; render();
+      const { data, error } = await sb.rpc('rsvp_find', { p_phone: p });
+      S.busy = false;
+      if (error) { S.err = 'משהו השתבש. נסו שוב עוד רגע.'; return render(); }
+      if (!data) { S.err = 'לא מצאנו הזמנה עם המספר הזה. אולי הוזמנתם עם מספר אחר במשפחה?'; return render(); }
+      load(data);
+    },
+    toFind() { S.inv = null; render(); },
+    status(_, a) { S.status = a; S.err = ''; render(); },
+    inc() { S.count = Math.min(S.count + 1, Math.max(S.inv.invited || 1, 1)); render(); },
+    dec() { S.count = Math.max(S.count - 1, 1); render(); },
+    bus(_, a) { S.bus = a; render(); },
+    edit() { S.done = false; render(); },
+    async send() {
+      if (!S.status || S.busy) return;
+      S.busy = true; S.err = ''; render();
+      const { data, error } = await sb.rpc('rsvp_answer', { p_code: S.code, p_status: S.status, p_count: S.count, p_bus: S.status === 'no' ? '' : S.bus, p_note: S.note });
+      S.busy = false;
+      if (error || !data) { S.err = 'התשובה לא נשלחה. בדקו את האינטרנט ונסו שוב.'; return render(); }
+      S.done = true; render(); if (S.status !== 'no') confetti();
+    }
+  };
+  app.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el || el.getAttribute('aria-disabled') === 'true') return; const fn = ACT[el.dataset.act]; if (fn) fn(el, el.dataset.arg); });
+  app.addEventListener('input', (e) => { if (e.target.id === 'ph') { S.phone = e.target.value; S.err = ''; render(); } if (e.target.id === 'note') S.note = e.target.value; });
+  app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ph') ACT.find(); });
+  if (!sb) render(); else if (S.code) load(S.code); else render();
+})();
+</script>
+</body>
+</html>
