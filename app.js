@@ -381,13 +381,20 @@ function vLogin() {
   '</section>';
 }
 
+function prefillFromRsvp() {
+  const r = store.get('rsvp', null);
+  if (!r || D.meId) return;
+  if (!S.name && r.name) S.name = String(r.name).slice(0, 60);
+  if (!S.phone && r.phone) S.phone = r.phone;
+  S.fromRsvp = !!r.name;
+}
 function canNext() {
   if (S.busy || S.selfieBusy) return false;
   return nm().length > 0 && (S.editing || !!D.meId || digits(S.phone).length >= 9);
 }
 function vSignup() {
   const ed = S.editing || !!D.meId;
-  const body =
+  const body = (S.fromRsvp && !ed ? '<p class="sub sm" style="margin:0">מאישור ההגעה שלך. נשאר רק סלפי והסטטוס לערב.</p>' : '') +
     '<div class="selfiewrap"><button class="selfie" data-act="pickSelfie" aria-label="צילום או העלאה של סלפי">' + myAvatar(116, 44) + '<span class="selfiecam" aria-hidden="true">' + ICON.cam + '</span></button>' +
       '<div class="hint">' + (S.selfieBusy ? 'מעלים את הסלפי...' : 'סלפי, שיזהו אותך ליד הבר (לא חובה)') + '</div></div>' +
     '<div class="field"><label for="nm">שם מלא</label><input id="nm" class="input" type="text" autocomplete="name" maxlength="60" placeholder="לא הכינוי מהצבא, בבקשה" data-field="name" value="' + esc(S.name) + '"></div>' +
@@ -398,7 +405,7 @@ function vSignup() {
     '<div class="field"><label for="ig">אינסטגרם (לא חובה)</label><input id="ig" class="input ltr" type="text" autocapitalize="off" autocorrect="off" placeholder="@username" data-field="insta" value="' + esc(S.insta) + '"></div>' +
     '<div class="field"><label for="ff">עובדה מוזרה עליך (לא חובה)</label><input id="ff" class="input" type="text" maxlength="140" placeholder="ניצחתי את סבא בשש-בש. פעם אחת." data-field="fact" value="' + esc(S.fact) + '"></div>';
   return '<section class="screen">' +
-    '<div class="topbar"><button class="iconbtn" data-act="back" aria-label="חזרה">' + ICON.back + '</button><h2 class="h2" style="font-size:26px">' + (S.editing ? 'עריכת פרופיל' : 'דקה ואת/ה בפנים 🙋') + '</h2></div>' +
+    '<div class="topbar"><button class="iconbtn" data-act="back" aria-label="חזרה">' + ICON.back + '</button><h2 class="h2" style="font-size:26px">' + (S.editing ? 'עריכת פרופיל' : S.fromRsvp ? 'היי ' + esc(nm().split(' ')[0]) + ', זיהינו אותך 💌' : 'דקה ואת/ה בפנים 🙋') + '</h2></div>' +
     '<div class="body" data-keep="signup">' + body + '</div>' +
     '<div class="foot"><button class="btn" data-act="next" aria-disabled="' + (!canNext()) + '">' + (S.busy ? 'רגע...' : S.editing ? 'שמירה' : 'סיימתי, תכניסו אותי!') + '</button></div>' +
   '</section>';
@@ -857,7 +864,7 @@ async function doLogin(phone) {
 
 const ACT = {
   reload() { location.reload(); },
-  start(el) { if (S.busy) return; S.busy = true; el.classList.add('popping'); confetti(); setTimeout(() => { S.busy = false; set({ screen: D.meId ? 'app' : 'signup' }); }, 1300); },
+  start(el) { if (S.busy) return; prefillFromRsvp(); S.busy = true; el.classList.add('popping'); confetti(); setTimeout(() => { S.busy = false; set({ screen: D.meId ? 'app' : 'signup' }); }, 1300); },
   toLogin() { set({ screen: 'login', loginErr: '' }); },
   go(_, arg) { set({ screen: arg, loginErr: '' }); },
   login() { const d = digits(S.loginPhone); if (d.length >= 9 && !S.busy) doLogin(d); },
