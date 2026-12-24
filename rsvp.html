@@ -98,7 +98,7 @@ textarea.input{resize:none}
     return top + '<div class="hero"><div class="ph"><img src="assets/couple.jpg" alt="סתיו ועדן"></div><div><h1>היי ' + esc(first()) + ' 💌</h1><p class="sub">סתיו ועדן מתחתנים! ערוגות בושם, חדרה.</p></div></div>' +
       '<div class="card"><div class="lbl">נו, באים או מה?</div><div class="choices">' +
         [['yes', 'מגיע/ה! 🎉', 'שאני אפספס???'], ['maybe', 'מתלבט/ת 🤔', 'נעדכן קרוב יותר'], ['no', 'לא מגיע/ה 😢', 'אבל אשלח ברכה מרגשת']].map((o) => '<button class="choice' + (S.status === o[0] ? ' on' : '') + '" data-act="status" data-arg="' + o[0] + '" aria-pressed="' + (S.status === o[0]) + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>').join('') + '</div></div>' +
-      (yes ? '<div class="card"><div class="lbl">כמה תהיו?</div><div class="counter"><button data-act="dec" aria-label="פחות">−</button><div>' + (S.count === 1 ? 'רק אני' : S.count + ' אנשים') + '</div><button data-act="inc" aria-label="יותר"' + (S.count >= max ? ' aria-disabled="true" style="opacity:.4"' : '') + '>+</button></div>' + (S.count >= max ? '<div class="hint">ההזמנה היא ל' + (max === 1 ? 'אדם אחד' : '-' + max + ' אנשים') + '. רוצים להביא עוד מישהו? כתבו לנו בהערה למטה 🙏</div>' : '<div class="hint">ההזמנה היא ל-' + max + ' אנשים</div>') + '</div>' +
+      (yes ? '<div class="card"><div class="lbl">כמה תהיו?</div><div class="counter"><button data-act="dec" aria-label="פחות">−</button><div>' + (S.count === 1 ? 'רק אני' : S.count + ' אנשים') + '</div><button data-act="inc" aria-label="יותר"' + (S.count >= 20 ? ' aria-disabled="true" style="opacity:.4"' : '') + '>+</button></div>' + (S.count > max ? '<div class="hint">מגיעים עם עוד ' + (S.count - max) + '? אין בעיה, רק תכתבו בהערה למטה מי מצטרף 🙏</div>' : '') + '</div>' +
         '<div class="card"><div class="lbl">צריך/ה הסעה? 🚌</div><div class="chips">' + Object.keys(BUS).map((k) => '<button class="chip' + (S.bus === k ? ' on' : '') + '" data-act="bus" data-arg="' + k + '" aria-pressed="' + (S.bus === k) + '">' + BUS[k] + '</button>').join('') + '</div></div>' : '') +
       (S.status ? '<div class="card"><label class="lbl" for="note">משהו שכדאי שנדע? (לא חובה)</label><textarea id="note" class="input" rows="2" maxlength="300" placeholder="צמחוני, כיסא תינוק, אלרגיה...">' + esc(S.note) + '</textarea></div>' : '') +
       (S.err ? '<div class="alert" role="alert">' + esc(S.err) + '</div>' : '') +
@@ -149,7 +149,7 @@ textarea.input{resize:none}
     },
     toFind() { S.inv = null; render(); },
     status(_, a) { S.status = a; S.err = ''; render(); },
-    inc() { S.count = Math.min(S.count + 1, Math.max(S.inv.invited || 1, 1)); render(); },
+    inc() { S.count = Math.min(S.count + 1, 20); render(); },
     dec() { S.count = Math.max(S.count - 1, 1); render(); },
     bus(_, a) { S.bus = a; render(); },
     edit() { S.done = false; render(); },

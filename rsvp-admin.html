@@ -118,12 +118,12 @@ a{color:var(--accent)}
   }
   function vStats() {
     const L = S.list, yes = L.filter((i) => i.status === 'yes'), maybe = L.filter((i) => i.status === 'maybe'), no = L.filter((i) => i.status === 'no'), pend = L.filter((i) => i.status === 'pending');
-    const invited = sum(L, (i) => i.invited), yesP = sum(yes, (i) => i.count), maybeP = sum(maybe, (i) => i.count || i.invited);
+    const plus = sum(yes, (i) => Math.max(0, (i.count || 0) - i.invited)), invited = sum(L, (i) => i.invited), yesP = sum(yes, (i) => i.count), maybeP = sum(maybe, (i) => i.count || i.invited);
     const pct = (n) => invited ? (n / invited * 100) : 0;
     const bySide = (s) => sum(yes.filter((i) => i.side === s), (i) => i.count);
     return '<div class="stats">' +
       '<div class="stat"><b>' + invited + '</b><span>הוזמנו (אנשים)</span><small>' + L.length + ' הזמנות</small></div>' +
-      '<div class="stat"><b style="color:var(--yes)">' + yesP + '</b><span>מגיעים (אנשים)</span><small>' + yes.length + ' הזמנות</small></div>' +
+      '<div class="stat"><b style="color:var(--yes)">' + yesP + '</b><span>מגיעים (אנשים)</span><small>' + yes.length + ' הזמנות' + (plus ? ' · כולל ' + plus + ' פלוסים' : '') + '</small></div>' +
       '<div class="stat"><b style="color:var(--maybe)">' + maybeP + '</b><span>מתלבטים</span><small>' + maybe.length + ' הזמנות</small></div>' +
       '<div class="stat"><b style="color:var(--no)">' + no.length + '</b><span>לא מגיעים</span><small>הזמנות</small></div>' +
       '<div class="stat"><b>' + pend.length + '</b><span>עוד לא ענו</span><small>' + pend.filter((i) => !i.sent_at).length + ' עוד לא קיבלו הודעה</small></div>' +
@@ -161,6 +161,7 @@ a{color:var(--accent)}
     return '<div class="inv"><div class="top"><div class="who"><b>' + esc(i.name) + '</b><small>' + esc(i.phone || 'בלי טלפון') + ' · ' + (SIDE[i.side] || 'בלי צד') + (i.grp ? ' · ' + esc(i.grp) : '') + (i.no_whatsapp ? ' · בלי וואטסאפ' : '') + '</small></div>' +
       '<span class="st pending" title="כמה הוזמנו">👥 הוזמנו ' + i.invited + '</span>' +
       '<span class="st ' + i.status + '">' + STATUS[i.status] + (i.status === 'yes' || i.status === 'maybe' ? ' · ' + (i.count || i.invited) : '') + '</span>' +
+      (i.status !== 'no' && i.count > i.invited ? '<span class="st" style="background:#FFE7A8;color:#7A5200" title="מגיעים יותר ממה שהוזמנו">➕ פלוס ' + (i.count - i.invited) + '</span>' : '') +
       (i.bus ? '<span class="meta">🚌 ' + BUS[i.bus] + '</span>' : '') +
       '<span class="meta">' + (i.answered_at ? 'ענו ' + when(i.answered_at) : i.sent_at ? 'נשלח ' + when(i.sent_at) + (i.reminded_at ? ' · תזכורת ' + when(i.reminded_at) : '') : 'לא נשלח') + (i.manual ? ' · הוזן ידנית' : '') + '</span>' +
       (i.phone && !i.no_whatsapp ? '<a class="btn wa sm" href="' + esc(waUrl(i)) + '" target="_blank" rel="noopener" data-sent="' + i.id + '">וואטסאפ</a>' : '') +
